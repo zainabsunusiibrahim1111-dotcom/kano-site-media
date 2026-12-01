@@ -203,6 +203,20 @@ footer strong{color:var(--glow);font-family:var(--disp);letter-spacing:.16em;fon
 .litehot.dot{border-radius:50%}
 .litehot:active{background:rgba(242,106,46,.18);border-radius:12px}
 @media (pointer:coarse){.chat,.skiptour{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.chat{background:rgba(11,11,12,.78)}.skiptour{background:rgba(11,11,12,.7)}}
+
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:#c9c9cd;font-size:14px;transition:opacity .5s ease}
+.loading.done{opacity:0;pointer-events:none}
+.hots{position:absolute;inset:0;z-index:2;pointer-events:none}
+.hot{position:absolute;left:0;top:0;width:44px;height:44px;border:0;background:none;padding:0;pointer-events:auto;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.hot i{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--orange);box-shadow:0 0 0 0 rgba(242,106,46,.6);animation:hotp 1.8s infinite}
+@keyframes hotp{70%{box-shadow:0 0 0 12px rgba(242,106,46,0)}100%{box-shadow:0 0 0 0 rgba(242,106,46,0)}}
+@media (max-width:760px){
+  .say{bottom:calc(env(safe-area-inset-bottom) + 18px);right:76px}
+  .say h1{font-size:clamp(32px,9vw,44px)}
+  .say p{margin-top:8px;font-size:14.5px}
+  .where{margin-bottom:8px;font-size:12.5px}
+}
 /* ---------- tap a product ---------- */
 .tap{cursor:pointer}
 .tapdot{border-radius:50%;background:#fff;border:5px solid var(--orange);cursor:pointer}
@@ -247,6 +261,7 @@ html.prod-open{overflow:hidden}
 .pstrip span:last-child{font-size:14px;color:var(--orange);font-weight:600}
 .shoph{margin-top:clamp(48px,7vw,88px);font:700 clamp(28px,4.4vw,44px)/1.05 var(--disp);letter-spacing:-.03em}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -261,8 +276,10 @@ html.prod-open{overflow:hidden}
 
 <main id="top">
 <section class="walk" id="walk" aria-label="A drawn walk-through of the Amigo store">
-  <div class="stage">
-    <div class="scene" id="scene" aria-hidden="true"><div class="world" id="world"></div></div>
+  <div class="stage" id="stage">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="loading" id="loading">Opening the store…</div>
+    <div class="hots" id="hots"></div>
     <div class="shade"></div>
     <div class="meter" aria-hidden="true"><i id="meter"></i></div>
     <div class="say" aria-live="polite">
@@ -342,220 +359,9 @@ html.prod-open{overflow:hidden}
 
 <a class="chat" id="chat" href="https://wa.me/2349077711858?text=Hello%20Amigo%2C%20I%20saw%20your%20store%20online." target="_blank" rel="noopener" aria-label="Chat with Amigo on WhatsApp"><svg class="wag" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.8 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg><span>WhatsApp</span></a>
 
-<script>window.AMIGO_FRAMES = 'https://cdn.jsdelivr.net/gh/zainabsunusiibrahim1111-dotcom/kano-site-media@b7ca4b3cdffb455c0c3daaa7c885d2d714d23343/amigo/frames/'; window.AMIGO_N = 180;</script>
 <script>
 (function(){
-  /* ================= build the store in 3D ================= */
-  var W = 1200, H = 640, D = 7000;          // room width, height, depth
-  var FY = H/2, CY = -H/2;                  // floor and ceiling y
-  var world = document.getElementById('world'), scene = document.getElementById('scene');
-  // Big walls and floors are drawn at a lower resolution and scaled up in 3D.
-  // Phones (iPhone Safari especially) run out of memory and reload the page
-  // when every surface is a full-size 3D layer.
-  function el(parent, cls, w, h, tf, html, style){
-    var d = document.createElement('div');
-    var f = parent === world ? (w * h > 6e6 ? 3 : w * h > 1e6 ? 2 : 1) : 1;
-    var host = d;
-    if (f > 1){
-      d.className = 'p';
-      d.style.width = (w / f) + 'px'; d.style.height = (h / f) + 'px';
-      d.style.transform = tf + ' scale(' + f + ')';
-      host = document.createElement('div');
-      host.className = 'c ' + (cls || '');
-      host.style.cssText = 'left:0;top:0;width:' + w + 'px;height:' + h + 'px;transform:scale(' + (1 / f) + ');transform-origin:0 0';
-      d.appendChild(host); d._inner = host;
-    } else {
-      d.className = (parent === world ? 'p ' : 'c ') + (cls || '');
-      d.style.width = w + 'px'; d.style.height = h + 'px';
-      if (parent === world) d.style.transform = tf; else { d.style.left = tf[0] + 'px'; d.style.top = tf[1] + 'px'; }
-    }
-    if (html) host.innerHTML = html;
-    if (style) for (var k in style) host.style[k] = style[k];
-    (parent._inner || parent).appendChild(d); return d;
-  }
-  var markSVG = function(sz, col){ return '<svg width="'+sz+'" height="'+sz+'" fill="'+(col||'#fff')+'"><use href="#amigo"/></svg>'; };
-
-  /* outside: road and storefront */
-  el(world, 'ground', 3200, 1800, 'translate3d(-1600px,' + FY + 'px,1800px) rotateX(-90deg)');
-  var DW = 760, DH = 540, DT = FY - DH;     // doorway
-  el(world, 'facade', 1600 - DW/2, 2700, 'translate3d(-1600px,-2380px,0px)');
-  el(world, 'facade', 1600 - DW/2, 2700, 'translate3d(' + DW/2 + 'px,-2380px,0px)');
-  el(world, 'facade', DW, DT + 2380, 'translate3d(' + (-DW/2) + 'px,-2380px,0px)');
-  // backlit sign across the fascia
-  el(world, '', 1100, 180, 'translate3d(-550px,' + (DT - 250) + 'px,2px)',
-    '<div class="signtxt" style="font-size:130px;justify-content:center;height:100%">' + markSVG(120) + '<span>AMIGO</span></div>');
-  // light strip under sign
-  el(world, '', DW + 80, 10, 'translate3d(' + (-DW/2 - 40) + 'px,' + (DT - 18) + 'px,3px)', '', {background:'#fff', boxShadow:'0 0 30px 10px rgba(255,255,255,.55)', borderRadius:'6px'});
-  var doorL = el(world, 'glass', DW/2, DH, 'translate3d(' + (-DW/2) + 'px,' + DT + 'px,4px)', '<i style="right:18px"></i>');
-  var doorR = el(world, 'glass', DW/2, DH, 'translate3d(0px,' + DT + 'px,4px)', '<i style="left:18px"></i>');
-
-  /* room shell */
-  var floor = el(world, 'floor', W, D, 'translate3d(' + (-W/2) + 'px,' + FY + 'px,0px) rotateX(-90deg)');
-  var ceil  = el(world, 'ceil',  W, D, 'translate3d(' + (-W/2) + 'px,' + CY + 'px,0px) rotateX(-90deg)');
-  var L = el(world, 'wallL', D, H, 'translate3d(' + (-W/2) + 'px,' + CY + 'px,0px) rotateY(90deg)');
-  var R = el(world, 'wallR', D, H, 'translate3d(' + (W/2) + 'px,' + CY + 'px,' + (-D) + 'px) rotateY(-90deg)');
-  var B = el(world, 'back', W, H, 'translate3d(' + (-W/2) + 'px,' + CY + 'px,' + (-D) + 'px)');
-  // R wall: position "d" metres into the store = D - d
-  function onR(d, w){ return D - d - w; }
-
-  /* ceiling: blue cove line, spotlights and the colour-changing rings */
-  el(ceil, 'cove', 8, D, [80, 0]); el(ceil, 'cove', 8, D, [W - 88, 0]);
-  [600, 1900, 3300, 4700, 6100].forEach(function(d){
-    el(ceil, 'ring', 190, 190, [W/2 - 95, d - 95]);
-    el(floor, 'shine', 520, 700, [W/2 - 260, d - 350]);
-  });
-  for (var d = 300; d < D; d += 650){
-    el(ceil, 'spot', 22, 22, [260, d]); el(ceil, 'spot', 22, 22, [W - 282, d]);
-    el(floor, 'shine', 180, 260, [180, d - 130]); el(floor, 'shine', 180, 260, [W - 360, d - 130]);
-  }
-
-  /* lobby: wood panel with the Amigo mark, chairs, a plant */
-  el(L, '', 520, 520, [240, 120], '<div style="position:absolute;inset:0;display:grid;place-items:center;background:#111113;border-radius:50%">' + markSVG(240, '#4b4b4e') + '</div>');
-  [380, 520].forEach(function(dd){
-    var x = W/2 - 150;
-    el(world, 'chairS', 90, 90, 'translate3d(' + x + 'px,' + (FY - 110) + 'px,' + (-dd) + 'px) rotateX(-90deg)');
-    el(world, 'chairB', 90, 120, 'translate3d(' + x + 'px,' + (FY - 230) + 'px,' + (-dd - 90) + 'px)');
-    el(world, 'chairS', 10, 110, 'translate3d(' + (x + 6) + 'px,' + (FY - 110) + 'px,' + (-dd) + 'px)');
-    el(world, 'chairS', 10, 110, 'translate3d(' + (x + 74) + 'px,' + (FY - 110) + 'px,' + (-dd) + 'px)');
-  });
-  el(world, 'pot', 80, 80, 'translate3d(' + (W/2 - 140) + 'px,' + (FY - 80) + 'px,-760px)');
-  el(world, 'leaf', 150, 130, 'translate3d(' + (W/2 - 175) + 'px,' + (FY - 200) + 'px,-762px)');
-  el(world, 'leaf', 100, 100, 'translate3d(' + (W/2 - 120) + 'px,' + (FY - 250) + 'px,-764px)');
-
-  /* left wall: TV and shelves of boxed stock */
-  el(L, 'woodp', 1500, 600, [950, 40]);
-  el(L, 'tv', 300, 180, [1010, 120], '<div></div>');
-  function unit(parent, x, y, w, h, rows, kinds, prods){
-    var u = el(parent, 'unit', w, h, [x, y]), html = '';
-    for (var r = 0; r < rows; r++){
-      html += '<div class="shelf">';
-      var n = Math.floor((w - 40) / 62);
-      for (var i = 0; i < n; i++){ var kk = (r + i) % kinds.length; html += '<span class="box tap ' + kinds[kk] + '" data-p="' + prods[kk] + '"></span>'; }
-      html += '</div>';
-    }
-    u.innerHTML = html; u.setAttribute('data-prods', prods.join(',')); return u;
-  }
-  unit(L, 1360, 50, 1040, 580, 6, ['', 'w', 's', ''], ['ip17', 'app3', 'ipadair', 'ip17pm']);
-  el(L, 'unitlabel', 260, 44, [1750, 6], 'Tap a box');
-
-  /* right wall: the long wall of iPhone cases */
-  var caseCols = ['#2c3b63','#6d7fa8','#c9b9e6','#e7d6b8','#7a8f6a','#3a3a3c','#b9c7d9','#e4c3c9','#a7442f','#f2f0eb'];
-  var pw = el(R, 'woodp grid', 1500, 600, [onR(2200, 1500), 30]);
-  pw.style.gridTemplateColumns = 'repeat(30, 30px)';
-  var h = '';
-  for (var r = 0; r < 8; r++) for (var c = 0; c < 30; c++) h += '<span class="case" style="background:' + caseCols[(c * 3 + r * 7) % caseCols.length] + '"></span>';
-  pw.innerHTML = h;
-  unit(R, onR(3750, 520), 50, 520, 580, 6, ['w', '', 's'], ['app3', 'ip16', 'aw11']);
-
-  /* tables down the middle with phones, laptops and watches */
-  function table(x, d, w, len, items){
-    var y = FY - 250;
-    el(world, 'woodt', w, len, 'translate3d(' + (x - w/2) + 'px,' + y + 'px,' + (-d) + 'px) rotateX(-90deg)');
-    el(world, 'woodf', w, 36, 'translate3d(' + (x - w/2) + 'px,' + y + 'px,' + (-d) + 'px)');
-    el(world, 'woodf', len, 36, 'translate3d(' + (x - w/2) + 'px,' + y + 'px,' + (-d) + 'px) rotateY(90deg)');
-    el(world, 'woodf', len, 36, 'translate3d(' + (x + w/2) + 'px,' + y + 'px,' + (-d) + 'px) rotateY(90deg)');
-    [[x - w/2 + 10, d + 10], [x + w/2 - 34, d + 10], [x - w/2 + 10, d + len - 30], [x + w/2 - 34, d + len - 30]].forEach(function(l){
-      el(world, 'woodf', 24, 250, 'translate3d(' + l[0] + 'px,' + y + 'px,' + (-l[1]) + 'px)');
-    });
-    items.forEach(function(it){
-      var ix = x - w/2 + it[1], iz = d + it[2];
-      var dot = function(dx, dy){ var d0 = el(world, 'tapdot', 16, 16, 'translate3d(' + (ix + dx) + 'px,' + (y + dy) + 'px,' + (-iz + 4) + 'px)'); d0.setAttribute('data-p', it[3]); d0.setAttribute('data-z', iz); };
-      if (it[0] === 'phone'){
-        el(world, 'stand', 40, 10, 'translate3d(' + (ix - 4) + 'px,' + (y - 10) + 'px,' + (-iz) + 'px)');
-        var ph = el(world, 'phone tap', 34, 70, 'translate3d(' + ix + 'px,' + (y - 80) + 'px,' + (-iz - 2) + 'px)'); ph.setAttribute('data-p', it[3]); ph.setAttribute('data-z', iz);
-        dot(9, -112);
-      } else if (it[0] === 'lap'){
-        var lp = el(world, 'lap tap', 140, 90, 'translate3d(' + ix + 'px,' + (y - 90) + 'px,' + (-iz - 92) + 'px)'); lp.setAttribute('data-p', it[3]); lp.setAttribute('data-z', iz + 92);
-        el(world, 'lapb tap', 140, 92, 'translate3d(' + ix + 'px,' + (y - 2) + 'px,' + (-iz) + 'px) rotateX(-90deg)').setAttribute('data-p', it[3]);
-        var d1 = el(world, 'tapdot', 16, 16, 'translate3d(' + (ix + 62) + 'px,' + (y - 122) + 'px,' + (-iz - 88) + 'px)'); d1.setAttribute('data-p', it[3]);
-      } else if (it[0] === 'watch'){
-        el(world, 'stand', 30, 26, 'translate3d(' + ix + 'px,' + (y - 26) + 'px,' + (-iz) + 'px)');
-        var wt = el(world, 'watch tap', 30, 38, 'translate3d(' + ix + 'px,' + (y - 64) + 'px,' + (-iz - 1) + 'px)'); wt.setAttribute('data-p', it[3]); wt.setAttribute('data-z', iz);
-        dot(7, -92);
-        el(world, 'card', 70, 48, 'translate3d(' + (ix + 50) + 'px,' + (y - 1) + 'px,' + (-iz + 10) + 'px) rotateX(-90deg)');
-      }
-    });
-  }
-  table( 300, 1400, 280, 900, [['phone', 60, 120, 'ip17pm'], ['phone', 180, 300, 'ip17p'], ['phone', 70, 560, 'ipair'], ['phone', 190, 740, 'ip17']]);
-  table(-300, 2500, 280, 900, [['lap', 70, 120, 'mba'], ['phone', 120, 420, 'ip16'], ['watch', 60, 620, 'aw11']]);
-  table( 300, 3500, 280, 900, [['watch', 50, 140, 'awu3'], ['lap', 70, 380, 'mbp'], ['phone', 190, 760, 'ip17pm']]);
-  table(-300, 5300, 280, 900, [['phone', 60, 160, 's25u'], ['phone', 190, 360, 'zf7'], ['lap', 70, 560, 'mba']]);
-
-  /* left wall: Repairs & TradeSmart doorway */
-  el(L, '', 520, 40, [4320, 70], '<div class="walltext" style="font-size:28px;letter-spacing:.06em">Repairs &amp; TradeSmart</div>');
-  el(L, 'door', 420, 500, [4350, 140]);
-
-  /* right wall: the Samsung corner */
-  el(R, '', 700, 90, [onR(5500, 700), 50], '<div class="walltext" style="font-size:72px">SAMSUNG</div>');
-  el(R, 'woodp', 1300, 480, [onR(5300, 1300), 150]);
-  unit(R, onR(5380, 1140), 170, 1140, 440, 5, ['s', 'w', 's', ''], ['s25u', 'a56', 'zf7', 's25u']);
-
-  /* back wall: windows, stairs and the lit sign */
-  el(B, 'window', 260, 380, [40, 120]); el(B, 'window', 260, 380, [W - 300, 120]);
-  el(B, 'stairs', 260, 260, [W - 300, 380]);
-  el(B, '', 560, 140, [W/2 - 280, 190], '<div class="signtxt" style="font-size:86px;justify-content:center;height:100%">' + markSVG(80) + '<span>AMIGO</span></div>');
-
-  /* ================= camera ================= */
-  var chapters = [
-    [-2000, 'Walk in.', 'The Apple and Samsung store at Kano Economic City. Scroll to step inside.'],
-    [  150, 'Welcome to Amigo 2.0.', 'Wide floors, soft light and a seat while you wait.'],
-    [  900, 'Everything in its place.', 'Tap a phone on the table or a box on the shelf to see its price.'],
-    [ 2000, 'A wall of iPhones.', 'Every colour and case, laid out in rows.'],
-    [ 3100, 'Touch it before you buy it.', 'Tap any phone, laptop or watch for its specs and price.'],
-    [ 3650, 'Repairs & TradeSmart.', 'Bring a phone in to fix it, or trade it towards a new one.'],
-    [ 4900, 'The Samsung corner.', 'Galaxy phones and accessories on their own shelves.'],
-    [ 5700, 'Come on in.', 'Open Monday to Saturday, and Sunday afternoons.']
-  ];
-  // where to glance: [depth, yaw in degrees, spread]  (+ looks right, - looks left)
-  var looks = [[1500, -20, 650], [2900, 22, 700], [3950, -30, 420], [5700, 20, 600]];
-  var START = -800, END = 6050;
-  var walk = document.getElementById('walk'), meter = document.getElementById('meter');
-  var capT = document.getElementById('capT'), capS = document.getElementById('capS'), swap = document.getElementById('swap');
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var cur = -1, pos = 0, target = 0, ticking = false;
-
-  function fit(){
-    var w = innerWidth, h = innerHeight;
-    scene.style.perspective = Math.max(w * 0.55, h * 0.42) + 'px';
-  }
-  function yawAt(d){
-    var y = 0;
-    looks.forEach(function(l){ var t = (d - l[0]) / l[2]; y += l[1] * Math.exp(-t * t); });
-    return y;
-  }
-  function render(p){
-    var d = START + p * (END - START);
-    var bob = Math.sin(d / 140) * 3;
-    world.style.transform = 'rotateY(' + yawAt(d).toFixed(2) + 'deg) translate3d(0,' + (70 + bob).toFixed(1) + 'px,' + d.toFixed(1) + 'px)';
-    // doors slide open as you approach
-    var o = Math.min(1, Math.max(0, (d + 700) / 480));
-    var e = o * o * (3 - 2 * o), s = e * (DW / 2 - 20);
-    doorL.style.transform = 'translate3d(' + (-DW/2 - s) + 'px,' + DT + 'px,4px)';
-    doorR.style.transform = 'translate3d(' + s + 'px,' + DT + 'px,4px)';
-    var k = 0; for (var i = 0; i < chapters.length; i++) if (d >= chapters[i][0]) k = i;
-    setChapter(k);
-  }
-  function setChapter(k){
-    if (k === cur) return; cur = k;
-    if (reduce){ capT.textContent = chapters[k][1]; capS.textContent = chapters[k][2]; return; }
-    swap.classList.add('out');
-    setTimeout(function(){ capT.textContent = chapters[k][1]; capS.textContent = chapters[k][2]; swap.classList.remove('out'); }, 180);
-  }
-  function progress(){
-    var r = walk.getBoundingClientRect(), total = walk.offsetHeight - innerHeight;
-    return Math.min(1, Math.max(0, -r.top / total));
-  }
-  function onScroll(){
-    target = progress();
-    meter.style.height = (target * 100) + '%';
-    if (!ticking){ ticking = true; requestAnimationFrame(tick); }
-  }
-  function tick(){
-    var dd = target - pos;
-    pos = (reduce || LITE || Math.abs(dd) < 0.0002) ? target : pos + dd * 0.14;
-    render(pos);
-    if (pos !== target) requestAnimationFrame(tick); else ticking = false;
-  }
+  var walk = document.getElementById('walk');
   var chat = document.getElementById('chat'), lights = [].slice.call(document.querySelectorAll('.light,.visit'));
   function chatTone(){
     var y = innerHeight - 40, on = lights.some(function(l){ var r = l.getBoundingClientRect(); return r.top < y && r.bottom > y; });
@@ -564,98 +370,6 @@ html.prod-open{overflow:hidden}
   var bb = document.querySelector('.brandbar');
   function headTone(){ var gone = walk.getBoundingClientRect().bottom < 80; bb.style.opacity = gone ? 0 : 1; bb.style.visibility = gone ? 'hidden' : 'visible'; }
   addEventListener('scroll', function(){ chatTone(); headTone(); }, {passive:true}); chatTone(); headTone();
-  /* ---- phones: play a pre-rendered walk-through instead of the live 3D store ----
-     Live CSS 3D needs more memory than many phones have; Safari and Chrome on
-     iPhone then reload the page ("Can't open this page"). The frames below were
-     rendered from this same scene, with the tappable products mapped per frame. */
-  var Q = location.search;
-  var LITE = !/[?&]live=1/.test(Q) && (matchMedia('(pointer: coarse)').matches || innerWidth < 900);
-  window.__amigo = { render: render, START: START, END: END, live: !LITE };
-  if (LITE) (function(){
-    var BASE = window.AMIGO_FRAMES, N = window.AMIGO_N || 0;
-    if (!BASE || !N){ return; }
-    scene.style.display = 'none';
-    var stageEl = scene.parentNode;
-    var cv = document.createElement('canvas'); cv.className = 'litecv'; cv.setAttribute('aria-hidden', 'true');
-    stageEl.insertBefore(cv, scene);
-    var hl = document.createElement('div'); hl.className = 'litehots'; stageEl.insertBefore(hl, scene.nextSibling);
-    // Memory-light player: compressed frames stay as small files; only the few
-    // frames around the current position are decoded at any time.
-    var ctx = cv.getContext('2d', { alpha: false }), urls = new Array(N), dec = {}, hs = [], cur = 0, shown = -1, dir = 1;
-    var VW = 390, VH = 844, sc = 1, ox = 0, oy = 0;
-    function size(){
-      var w = stageEl.clientWidth, h = stageEl.clientHeight;
-      cv.width = w; cv.height = h; cv.style.width = w + 'px'; cv.style.height = h + 'px';
-      sc = Math.max(w / VW, h / VH); ox = (w - VW * sc) / 2; oy = (h - VH * sc) / 2; shown = -1; paint();
-    }
-    function want(i){
-      if (i < 0 || i >= N || !urls[i] || dec[i]) return;
-      var im = new Image(); dec[i] = { im: im, ok: false };
-      im.onload = function(){ var go = function(){ if (dec[i] && dec[i].im === im){ dec[i].ok = true; if (Math.abs(i - cur) <= 1 || shown < 0) paint(); } }; if (im.decode) im.decode().then(go, go); else go(); };
-      im.src = urls[i];
-    }
-    function trim(){
-      for (var k in dec){ var d = k - cur; if (d < -5 || d > 9) { dec[k].im.src = ''; delete dec[k]; } }
-    }
-    function paint(){
-      var i = cur, use = -1;
-      for (var k = 0; k < N; k++){ if (dec[i - k * dir] && dec[i - k * dir].ok){ use = i - k * dir; break; } if (dec[i + k * dir] && dec[i + k * dir].ok){ use = i + k * dir; break; } }
-      if (use >= 0 && use !== shown){ ctx.drawImage(dec[use].im, ox, oy, VW * sc, VH * sc); shown = use; hots(use); }
-      // decode ahead in the direction of travel
-      for (var j = -2; j <= 6; j++) want(cur + j * dir);
-      trim();
-    }
-    var pool = [];
-    function hots(i){
-      var list = hs[i] || [];
-      for (var k = 0; k < Math.max(list.length, pool.length); k++){
-        var b = pool[k];
-        if (!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'litehot'; b.addEventListener('click', tapHot); hl.appendChild(b); pool.push(b); }
-        var h = list[k];
-        if (!h){ b.hidden = true; continue; }
-        b.hidden = false; b._h = h;
-        b.style.transform = 'translate(' + (ox + h[0] * sc).toFixed(1) + 'px,' + (oy + h[1] * sc).toFixed(1) + 'px)';
-        b.style.width = Math.max(44, h[2] * sc) + 'px'; b.style.height = Math.max(44, h[3] * sc) + 'px';
-        b.classList.toggle('dot', h[5] === 1);
-        b.setAttribute('aria-label', 'See specs and price');
-      }
-    }
-    function tapHot(e){
-      var h = this._h; if (!h || !window.AmigoShop) return;
-      var ids = h[4].split(',');
-      var r = this.getBoundingClientRect(), f = Math.min(.999, Math.max(0, (e.clientX - r.left) / r.width));
-      AmigoShop.open(ids[Math.floor(f * ids.length)]);
-    }
-    render = function(p){
-      var n = Math.round(p * (N - 1)); if (n !== cur){ dir = n > cur ? 1 : -1; cur = n; paint(); }
-      var d = START + p * (END - START), k = 0;
-      for (var i = 0; i < chapters.length; i++) if (d >= chapters[i][0]) k = i;
-      setChapter(k);
-    };
-    fit = size;
-    fetch(BASE + 'hots.json').then(function(r){ return r.json(); }).then(function(j){ hs = j; shown = -1; paint(); }).catch(function(){});
-    // download every frame as a small compressed file, nearest to the current spot first
-    var queue = [], active = 0;
-    for (var q = 0; q < N; q++) queue.push(q);
-    function pull(){
-      queue.sort(function(x, y){ return Math.abs(x - cur) - Math.abs(y - cur); });
-      while (active < 6 && queue.length){
-        (function(i){
-          active++;
-          fetch(BASE + 'f' + ('00' + i).slice(-3) + '.webp').then(function(r){ return r.blob(); }).then(function(bl){
-            urls[i] = URL.createObjectURL(bl); active--; if (Math.abs(i - cur) < 8) paint(); pull();
-          }, function(){ active--; pull(); });
-        })(queue.shift());
-      }
-    }
-    pull();
-    size();
-  })();
-  fit(); render(0);
-  addEventListener('scroll', onScroll, {passive:true});
-  addEventListener('resize', function(){ fit(); onScroll(); });
-  onScroll();
-
   /* ================= opening hours (Africa/Lagos) ================= */
   var HRS = [[660, 930], [570, 1080], [570, 1080], [570, 1080], [570, 1080], [570, 1080], [570, 1080]];
   var names = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -781,7 +495,8 @@ html.prod-open{overflow:hidden}
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) close(); });
 
   /* taps inside the 3D store */
-  document.getElementById('world').addEventListener('click', function (e) {
+  var worldEl = document.getElementById('world');
+  if (worldEl) worldEl.addEventListener('click', function (e) {
     var t = e.target.closest('[data-p]'); if (t) { e.preventDefault(); open(t.getAttribute('data-p')); }
   });
 
@@ -796,6 +511,346 @@ html.prod-open{overflow:hidden}
 
   window.AmigoShop = { open: open, P: P, art: art };
 })();
+
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* Amigo store, drawn by the graphics chip (WebGL), the same way as the Nibbles site.
+   One canvas, so phones scroll it smoothly and do not run out of memory. */
+const canvas = document.getElementById('gl');
+const stage = document.getElementById('stage');
+const walk = document.getElementById('walk');
+const meter = document.getElementById('meter');
+const capT = document.getElementById('capT'), capS = document.getElementById('capS'), swap = document.getElementById('swap');
+const hotsEl = document.getElementById('hots');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = innerWidth < 760 || matchMedia('(pointer: coarse)').matches;
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 1.75));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = .82;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0b0b0c');
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 160);
+
+/* ---------- textures drawn in code ---------- */
+function tex(w, h, draw, repeat) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+}
+const rnd = (() => { let s = 9; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+const PET1 = new Path2D('M19 37C10 34 5 25 6 14c8 3 13 11 13 23z'), PET2 = new Path2D('M21 37c9-3 14-12 13-23-8 3-13 11-13 23z');
+function logo(g, x, y, s, col) {
+  g.save(); g.translate(x, y); g.scale(s / 40, s / 40);
+  g.fillStyle = col; g.fill(PET1); g.fill(PET2);
+  g.fillStyle = '#f26a2e'; g.beginPath(); g.arc(20, 9, 4.8, 0, 7); g.fill(); g.restore();
+}
+const marbleT = tex(1024, 1024, (g, w, h) => {
+  g.fillStyle = '#e3e1dc'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2200; i++) { const v = 200 + rnd() * 40 | 0; g.fillStyle = `rgba(${v},${v},${v - 4},.35)`; g.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 6, 2 + rnd() * 6); }
+  g.strokeStyle = 'rgba(150,150,150,.28)'; g.lineWidth = 2;
+  for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(rnd() * w, 0); g.bezierCurveTo(rnd() * w, h * .3, rnd() * w, h * .7, rnd() * w, h); g.stroke(); }
+  g.strokeStyle = 'rgba(110,110,110,.35)'; g.lineWidth = 3; g.strokeRect(0, 0, w, h); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+}, [3, 18]);
+const woodT = tex(512, 256, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#7a4519'); gr.addColorStop(.2, '#b06e2f'); gr.addColorStop(.5, '#cf8b45'); gr.addColorStop(.8, '#b06e2f'); gr.addColorStop(1, '#7a4519');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 22) { g.fillStyle = 'rgba(60,30,8,.12)'; g.fillRect(x, 0, 2, h); }
+  for (let i = 0; i < 60; i++) { g.strokeStyle = `rgba(90,46,12,${.05 + rnd() * .08})`; g.beginPath(); const y = rnd() * h; g.moveTo(0, y); g.bezierCurveTo(w * .3, y + rnd() * 10 - 5, w * .6, y + rnd() * 10 - 5, w, y); g.stroke(); }
+}, [2, 1]);
+const tableT = tex(256, 512, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#b06e2f'); gr.addColorStop(.5, '#d59552'); gr.addColorStop(1, '#b06e2f');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(90,46,12,${.06 + rnd() * .08})`; g.beginPath(); const x = rnd() * w; g.moveTo(x, 0); g.bezierCurveTo(x + rnd() * 12 - 6, h * .3, x + rnd() * 12 - 6, h * .6, x, h); g.stroke(); }
+});
+const signT = tex(2048, 400, (g, w, h) => {
+  g.clearRect(0, 0, w, h);
+  g.shadowColor = 'rgba(255,255,255,.9)'; g.shadowBlur = 30;
+  logo(g, 330, 70, 260, '#ffffff');
+  g.fillStyle = '#ffffff'; g.font = '500 250px -apple-system, "SF Pro Display", Inter, "Helvetica Neue", Arial, sans-serif';
+  g.textBaseline = 'middle'; g.fillText('AMIGO', 660, 215);
+});
+const screenT = tex(256, 512, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#ffb36b'); gr.addColorStop(.55, '#f26a2e'); gr.addColorStop(1, '#7a2d6b');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+const lapT = tex(512, 320, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#1f3a5a'); gr.addColorStop(.6, '#3c7a6a'); gr.addColorStop(1, '#c9a46a');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+const tvT = tex(512, 300, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#2c3c6a'); gr.addColorStop(.55, '#9b5cff'); gr.addColorStop(1, '#ff8f6b');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '600 46px -apple-system, Inter, Arial'; g.fillText('iPhone 17 Pro', 40, 150);
+});
+const discT = tex(512, 512, (g, w, h) => {
+  g.fillStyle = '#111113'; g.beginPath(); g.arc(256, 256, 250, 0, 7); g.fill();
+  logo(g, 150, 120, 220, '#4b4b4e');
+});
+function wordT(text, size, color, w = 1024, h = 160, weight = 800, spacing = 10) {
+  return tex(w, h, (g) => {
+    g.clearRect(0, 0, w, h); g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `${weight} ${size}px -apple-system, "SF Pro Display", Inter, Arial, sans-serif`;
+    if (g.letterSpacing !== undefined) g.letterSpacing = spacing + 'px';
+    g.fillText(text, w / 2, h / 2);
+  });
+}
+
+/* ---------- materials and helpers ---------- */
+const M = {
+  floor: new THREE.MeshStandardMaterial({ map: marbleT, roughness: .22, metalness: .05 }),
+  wall: new THREE.MeshStandardMaterial({ color: '#e9e6e0', roughness: .9 }),
+  ceil: new THREE.MeshStandardMaterial({ color: '#efede8', roughness: 1 }),
+  black: new THREE.MeshStandardMaterial({ color: '#141415', roughness: .6 }),
+  wood: new THREE.MeshStandardMaterial({ map: woodT, roughness: .55 }),
+  table: new THREE.MeshStandardMaterial({ map: tableT, roughness: .45 }),
+  dark: new THREE.MeshStandardMaterial({ color: '#5b3413', roughness: .8 }),
+  box: new THREE.MeshStandardMaterial({ color: '#f7f7f4', roughness: .6 }),
+  phone: new THREE.MeshStandardMaterial({ color: '#2b2d33', roughness: .25, metalness: .7 }),
+  alu: new THREE.MeshStandardMaterial({ color: '#c9ccd2', roughness: .3, metalness: .85 }),
+  stand: new THREE.MeshStandardMaterial({ color: '#d9d9d9', roughness: .4, metalness: .3 }),
+  screen: new THREE.MeshBasicMaterial({ map: screenT, toneMapped: false }),
+  lap: new THREE.MeshBasicMaterial({ map: lapT, toneMapped: false }),
+  glass: new THREE.MeshPhysicalMaterial({ color: '#d2e1ff', roughness: .05, transparent: true, opacity: .18 }),
+  frame: new THREE.MeshStandardMaterial({ color: '#2a2a2c', roughness: .4, metalness: .6 }),
+  chair: new THREE.MeshStandardMaterial({ color: '#5b4231', roughness: .8 }),
+  leaf: new THREE.MeshStandardMaterial({ color: '#2f7a38', roughness: .9 }),
+  pot: new THREE.MeshStandardMaterial({ color: '#9a4430', roughness: .8 }),
+  white: new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false })
+};
+const box = (w, h, d, m, x, y, z, parent = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); parent.add(o); return o; };
+const plane = (w, h, m, x, y, z, rx = 0, ry = 0) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.set(rx, ry, 0); scene.add(o); return o; };
+const decal = (t, w, h, x, y, z, ry = 0) => plane(w, h, new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }), x, y, z, 0, ry);
+
+/* ---------- the room ---------- */
+const W = 12, H = 4.4, D = 62, HW = W / 2;
+scene.add(new THREE.HemisphereLight('#ffffff', '#b9b3aa', .55));
+for (const z of [-8, -22, -36, -50]) { const l = new THREE.PointLight('#fff4e4', 7, 20, 1.8); l.position.set(0, H - .4, z); scene.add(l); }
+plane(W, D, M.floor, 0, 0, -D / 2, -Math.PI / 2);
+plane(W, D, M.ceil, 0, H, -D / 2, Math.PI / 2);
+plane(D, H, M.wall, -HW, H / 2, -D / 2, 0, Math.PI / 2);
+plane(D, H, M.wall, HW, H / 2, -D / 2, 0, -Math.PI / 2);
+plane(W, H, M.black, 0, H / 2, -D);
+// outside: dark ground and the black storefront with the lit sign
+plane(60, 24, new THREE.MeshStandardMaterial({ color: '#2b2f36', roughness: .95 }), 0, -.01, 12, -Math.PI / 2);
+const DW = 5.2, DH = 3.3;
+box((40 - DW) / 2, 14, .4, M.black, -(DW / 2 + (40 - DW) / 4), 7, .2);
+box((40 - DW) / 2, 14, .4, M.black, (DW / 2 + (40 - DW) / 4), 7, .2);
+box(DW, 14 - DH, .4, M.black, 0, DH + (14 - DH) / 2, .2);
+decal(signT, 7.2, 1.4, 0, DH + 1.15, .45);
+box(DW + .6, .06, .06, M.white, 0, DH + .1, .45);
+const doorL = box(DW / 2, DH, .04, M.glass, -DW / 4, DH / 2, .3), doorR = box(DW / 2, DH, .04, M.glass, DW / 4, DH / 2, .3);
+box(.05, 1, .06, M.frame, -.25, 1.4, .34, doorL).position.set(DW / 4 - .2, 0, .04);
+box(.05, 1, .06, M.frame, .25, 1.4, .34, doorR).position.set(-DW / 4 + .2, 0, .04);
+
+// ceiling: cove lights, spotlights, colour-changing rings
+box(.1, .04, D, M.white, -HW + .9, H - .02, -D / 2); box(.1, .04, D, M.white, HW - .9, H - .02, -D / 2);
+const spotGeo = new THREE.CircleGeometry(.12, 16), spots = new THREE.InstancedMesh(spotGeo, M.white, 40), tmp = new THREE.Object3D();
+let si = 0; for (let z = -3; z > -D + 2 && si < 40; z -= 6.5) for (const x of [-3.4, 3.4]) { tmp.position.set(x, H - .01, z); tmp.rotation.set(Math.PI / 2, 0, 0); tmp.updateMatrix(); spots.setMatrixAt(si++, tmp.matrix); }
+spots.count = si; scene.add(spots);
+const RING = [new THREE.Color('#f26a2e'), new THREE.Color('#ffffff'), new THREE.Color('#ff9a5c')];
+const rings = [-6, -19, -33, -47, -59].map((z, i) => {
+  const m = new THREE.MeshBasicMaterial({ color: RING[i % 3].clone().multiplyScalar(2.2), toneMapped: false });
+  const r = new THREE.Mesh(new THREE.TorusGeometry(.95, .055, 10, 64), m); r.position.set(0, H - .08, z); r.rotation.x = Math.PI / 2; scene.add(r); return r;
+});
+
+/* lobby: logo disc, chairs, plant */
+plane(3.4, 3.4, new THREE.MeshBasicMaterial({ map: discT, transparent: true }), -HW + .02, 2.2, -4.2, 0, Math.PI / 2);
+for (const z of [-3.6, -5]) { box(.55, .08, .55, M.chair, -1.9, .48, z); box(.55, .7, .08, M.chair, -1.9, .85, z - .25); for (const dx of [-.24, .24]) box(.05, .45, .05, M.chair, -1.9 + dx, .23, z); }
+box(.5, .5, .5, M.pot, -4.9, .25, -7.5); const bush = new THREE.Mesh(new THREE.SphereGeometry(.5, 12, 10), M.leaf); bush.position.set(-4.9, .95, -7.5); scene.add(bush);
+
+/* shelves of boxed stock (one instanced draw for all boxes) */
+const shelfBoxes = [], boxInfo = [];
+function unit(side, z0, len, y0, h, rows, prods) {
+  const x = side * (HW - .25), ry = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+  const back = box(.08, h, len, M.dark, side * (HW - .04), y0 + h / 2, z0 - len / 2); back.rotation.y = 0;
+  box(.5, h, .1, M.wood, x, y0 + h / 2, z0); box(.5, h, .1, M.wood, x, y0 + h / 2, z0 - len);
+  for (let r = 0; r <= rows; r++) {
+    const y = y0 + r * (h / rows);
+    box(.5, .05, len, M.wood, x, y, z0 - len / 2);
+    if (r === rows) continue;
+    const n = Math.floor(len / .42);
+    for (let i = 0; i < n; i++) {
+      const k = (r + i) % prods.length, flat = prods[k] === 'ipadair' || prods[k] === 'zf7';
+      shelfBoxes.push([side * (HW - .3), y + (flat ? .14 : .2), z0 - .3 - i * (len - .4) / (n - 1), flat]); boxInfo.push(prods[k]);
+    }
+  }
+}
+plane(15, 3.2, M.wood, -HW + .03, 2, -16.5, 0, Math.PI / 2);
+plane(2.6, 1.5, new THREE.MeshBasicMaterial({ map: tvT, toneMapped: false }), -HW + .06, 2.4, -11.4, 0, Math.PI / 2);
+unit(-1, -13.8, 10.2, .1, 3.1, 6, ['ip17', 'app3', 'ipadair', 'ip17pm']);
+// right wall: the long wall of iPhone cases
+plane(15, 3.2, M.wood, HW - .03, 2, -14.5, 0, -Math.PI / 2);
+{
+  const cols = ['#2c3b63', '#6d7fa8', '#c9b9e6', '#e7d6b8', '#7a8f6a', '#3a3a3c', '#b9c7d9', '#e4c3c9', '#a7442f', '#f2f0eb'];
+  const n = 8 * 30, inst = new THREE.InstancedMesh(new THREE.BoxGeometry(.04, .44, .26), new THREE.MeshStandardMaterial({ roughness: .5 }), n);
+  let i = 0; for (let r = 0; r < 8; r++) for (let c = 0; c < 30; c++) {
+    tmp.position.set(HW - .07, .7 + r * .34, -8 - c * .45); tmp.rotation.set(0, 0, 0); tmp.updateMatrix(); inst.setMatrixAt(i, tmp.matrix);
+    inst.setColorAt(i++, new THREE.Color(cols[(c * 3 + r * 7) % cols.length]));
+  }
+  scene.add(inst);
+}
+unit(1, -32, 5.2, .1, 3.1, 6, ['app3', 'ip16', 'aw11']);
+// repairs doorway
+decal(wordT('REPAIRS & TRADESMART', 64, '#1b1f26'), 5, .8, -HW + .03, 3.7, -40, Math.PI / 2);
+box(.06, 3, 3.6, new THREE.MeshStandardMaterial({ color: '#33467a', roughness: .6 }), -HW + .03, 1.5, -40);
+// Samsung corner
+decal(wordT('SAMSUNG', 120, '#1b1f26', 1024, 180, 800, 18), 6, 1.05, HW - .03, 3.75, -50.5, -Math.PI / 2);
+plane(12, 2.9, M.wood, HW - .03, 1.75, -50.5, 0, -Math.PI / 2);
+unit(1, -45.2, 10.6, .45, 2.8, 5, ['s25u', 'a56', 'zf7', 's25u']);
+{
+  const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(.18, .3, .34), M.box, shelfBoxes.length);
+  shelfBoxes.forEach((b, i) => { tmp.position.set(b[0], b[1], b[2]); tmp.rotation.set(0, 0, 0); tmp.scale.set(1, b[3] ? .55 : 1, b[3] ? 1.25 : 1); tmp.updateMatrix(); inst.setMatrixAt(i, tmp.matrix); });
+  tmp.scale.set(1, 1, 1);
+  inst.userData.prods = boxInfo; scene.add(inst); window.__shelf = inst;
+}
+// back wall: windows, stairs and the lit sign
+for (const x of [-4.2, 4.2]) { box(2.2, 3, .05, new THREE.MeshStandardMaterial({ color: '#13203a', roughness: .2, metalness: .4 }), x, 1.9, -D + .05); box(2.4, 3.2, .03, M.alu, x, 1.9, -D + .03); }
+decal(signT, 5.2, 1.0, 0, 2.9, -D + .08);
+
+/* tables with phones, laptops and watches you can tap */
+const taps = [];
+function table(x, z0, len, items) {
+  const y = .92;
+  box(1.7, .07, len, M.table, x, y, z0 - len / 2);
+  for (const [dx, dz] of [[-.75, -.2], [.75, -.2], [-.75, -len + .2], [.75, -len + .2]]) box(.08, y, .08, M.table, x + dx, y / 2, z0 + dz);
+  for (const [kind, ox, oz, id] of items) {
+    const g = new THREE.Group(); g.position.set(x + ox, y + .035, z0 - oz); g.scale.setScalar(1.7); scene.add(g);
+    if (kind === 'phone') {
+      box(.2, .03, .14, M.stand, 0, .015, 0, g);
+      const p = box(.17, .35, .018, M.phone, 0, .2, 0, g); p.rotation.x = -.18;
+      const s = plane(.15, .32, M.screen, 0, 0, 0); g.add(s); s.position.set(0, .2, .012); s.rotation.x = -.18;
+      g.userData.p = id; g.userData.top = .45 * 1.7;
+    } else if (kind === 'lap') {
+      box(.62, .02, .42, M.alu, 0, .01, 0, g);
+      const lid = box(.62, .4, .015, M.alu, 0, .21, -.21, g); lid.rotation.x = -.22;
+      const s = plane(.56, .35, M.lap, 0, 0, 0); g.add(s); s.position.set(0, .21, -.198); s.rotation.x = -.22;
+      g.userData.p = id; g.userData.top = .5 * 1.7;
+    } else {
+      box(.14, .12, .1, M.stand, 0, .06, 0, g);
+      const wch = box(.1, .12, .03, M.phone, 0, .19, .02, g);
+      const s = plane(.08, .1, M.screen, 0, 0, 0); g.add(s); s.position.set(0, .19, .037);
+      box(.26, .005, .16, new THREE.MeshStandardMaterial({ color: '#ffffff' }), .25, .003, .05, g);
+      g.userData.p = id; g.userData.top = .32 * 1.7;
+    }
+    taps.push(g);
+  }
+}
+table(2.6, -11.5, 6.2, [['phone', -.4, .7, 'ip17pm'], ['phone', .4, 2.1, 'ip17p'], ['phone', -.35, 3.6, 'ipair'], ['phone', .4, 5.1, 'ip17']]);
+table(-2.6, -20, 6.2, [['lap', -.2, 1, 'mba'], ['phone', .35, 3, 'ip16'], ['watch', -.3, 4.8, 'aw11']]);
+table(2.6, -28.5, 6.2, [['watch', -.35, .9, 'awu3'], ['lap', 0, 2.8, 'mbp'], ['phone', .4, 5, 'ip17pm']]);
+table(-2.6, -45, 6.2, [['phone', -.4, 1, 's25u'], ['phone', .4, 2.6, 'zf7'], ['lap', -.1, 4.6, 'mba']]);
+
+/* ---------- glow ---------- */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .35, .35, 1.05);
+composer.addPass(bloom); composer.addPass(new OutputPass());
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); composer.setSize(w, h); bloom.setSize(w / 2, h / 2);
+  camera.aspect = w / h; camera.fov = camera.aspect < .75 ? 70 : 56; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- tap dots over the products ---------- */
+const dots = taps.map(g => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'hot';
+  const name = window.AmigoShop && AmigoShop.P[g.userData.p] ? AmigoShop.P[g.userData.p].name : 'Product';
+  b.setAttribute('aria-label', name + ': specs and price'); b.innerHTML = '<i></i>';
+  b.addEventListener('click', () => window.AmigoShop && AmigoShop.open(g.userData.p));
+  hotsEl.appendChild(b); return b;
+});
+const pv = new THREE.Vector3();
+function placeDots() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  taps.forEach((g, i) => {
+    const b = dots[i], dz = camera.position.z - g.position.z;
+    pv.set(g.position.x, g.position.y + g.userData.top, g.position.z).project(camera);
+    const on = dz > .8 && dz < 9 && pv.z < 1 && Math.abs(pv.x) < 1 && pv.y > -.6 && pv.y < 1;
+    if (!on) { if (b.style.visibility !== 'hidden') b.style.visibility = 'hidden'; return; }
+    b.style.visibility = 'visible';
+    b.style.transform = `translate(${((pv.x * .5 + .5) * w - 22).toFixed(1)}px,${((-pv.y * .5 + .5) * h - 22).toFixed(1)}px)`;
+  });
+}
+// tapping a product or a box on the shelf
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
+canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, performance.now()]; });
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10 || performance.now() - down[2] > 600) return;
+  const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects([...taps, window.__shelf], true)[0]; if (!hit || hit.distance > 12) return;
+  let id = null;
+  if (hit.object === window.__shelf) id = window.__shelf.userData.prods[hit.instanceId];
+  else { let o = hit.object; while (o && !o.userData.p) o = o.parent; id = o && o.userData.p; }
+  if (id && window.AmigoShop) AmigoShop.open(id);
+});
+
+/* ---------- scroll camera ---------- */
+const chapters = [
+  [99, 'Walk in.', 'The Apple and Samsung store at Kano Economic City. Scroll to step inside.'],
+  [-1.5, 'Welcome to Amigo 2.0.', 'Wide floors, soft light and a seat while you wait.'],
+  [-9.5, 'Everything in its place.', 'Tap a phone on the table or a box on the shelf to see its price.'],
+  [-19.5, 'A wall of iPhones.', 'Every colour and case, laid out in rows.'],
+  [-27, 'Touch it before you buy it.', 'Tap any phone, laptop or watch for its specs and price.'],
+  [-37, 'Repairs & TradeSmart.', 'Bring a phone in to fix it, or trade it towards a new one.'],
+  [-44, 'The Samsung corner.', 'Galaxy phones and accessories on their own shelves.'],
+  [-53, 'Come on in.', 'Open Monday to Saturday, and Sunday afternoons.']
+];
+const Z0 = 9, Z1 = -54;
+const looks = [[-13, .42, 3.4], [-22, -.36, 3.2], [-30.5, .3, 2.6], [-39.5, .5, 2.6], [-47, -.5, 3.4]];
+let cur = -1, pos = 0, target = 0, visible = true;
+function setChapter(k) {
+  if (k === cur) return; cur = k;
+  if (reduce) { capT.textContent = chapters[k][1]; capS.textContent = chapters[k][2]; return; }
+  swap.classList.add('out');
+  setTimeout(() => { capT.textContent = chapters[k][1]; capS.textContent = chapters[k][2]; swap.classList.remove('out'); }, 180);
+}
+function progress() { const r = walk.getBoundingClientRect(), total = walk.offsetHeight - innerHeight; return Math.min(1, Math.max(0, -r.top / total)); }
+function place(p) {
+  const z = Z0 + (Z1 - Z0) * p;
+  let yaw = 0; for (const [c, a, s] of looks) { const t = (z - c) / s; yaw += a * Math.exp(-t * t); }
+  camera.position.set(Math.sin(z * .6) * .05, 1.6 + Math.sin(z * 2) * .02, z);
+  camera.rotation.set(-.06, yaw, 0, 'YXZ');
+  const s = (1 - THREE.MathUtils.smoothstep(z, 2.2, 5.5)) * (DW / 2 - .1);
+  doorL.position.x = -DW / 4 - s; doorR.position.x = DW / 4 + s;
+  let k = 0; for (let i = 0; i < chapters.length; i++) if (z <= chapters[i][0]) k = i;
+  setChapter(k);
+}
+addEventListener('scroll', () => { target = progress(); meter.style.height = (target * 100) + '%'; }, { passive: true });
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(stage);
+target = progress();
+let ringT = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!visible) return;
+  const d = target - pos;
+  pos = (reduce || Math.abs(d) < 1e-4) ? target : pos + d * .12;
+  const step = Math.floor(now / 3000);
+  if (step !== ringT) { ringT = step; rings.forEach((r, i) => r.material.color.copy(RING[(i + step) % 3]).multiplyScalar(2.2)); }
+  place(pos);
+  composer.render();
+  placeDots();
+}
+requestAnimationFrame(frame);
+document.getElementById('loading').classList.add('done');
+window.__amigoReady = true;
 
 </script>
 </body>

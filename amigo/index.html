@@ -552,7 +552,7 @@ html.prod-open{overflow:hidden}
   }
   function tick(){
     var dd = target - pos;
-    pos = (reduce || Math.abs(dd) < 0.0002) ? target : pos + dd * (LITE ? 0.22 : 0.14);
+    pos = (reduce || LITE || Math.abs(dd) < 0.0002) ? target : pos + dd * 0.14;
     render(pos);
     if (pos !== target) requestAnimationFrame(tick); else ticking = false;
   }
@@ -579,24 +579,31 @@ html.prod-open{overflow:hidden}
     var cv = document.createElement('canvas'); cv.className = 'litecv'; cv.setAttribute('aria-hidden', 'true');
     stageEl.insertBefore(cv, scene);
     var hl = document.createElement('div'); hl.className = 'litehots'; stageEl.insertBefore(hl, scene.nextSibling);
-    var ctx = cv.getContext('2d'), imgs = new Array(N), ready = new Array(N), hs = [], fpos = 0, lastKey = '';
-    var VW = 390, VH = 844, sc = 1, ox = 0, oy = 0, rr = 1;
+    // Memory-light player: compressed frames stay as small files; only the few
+    // frames around the current position are decoded at any time.
+    var ctx = cv.getContext('2d', { alpha: false }), urls = new Array(N), dec = {}, hs = [], cur = 0, shown = -1, dir = 1;
+    var VW = 390, VH = 844, sc = 1, ox = 0, oy = 0;
     function size(){
-      var w = stageEl.clientWidth, h = stageEl.clientHeight; rr = Math.min(devicePixelRatio || 1, 2);
-      cv.width = Math.round(w * rr); cv.height = Math.round(h * rr); cv.style.width = w + 'px'; cv.style.height = h + 'px';
-      sc = Math.max(w / VW, h / VH); ox = (w - VW * sc) / 2; oy = (h - VH * sc) / 2; lastKey = ''; paint();
+      var w = stageEl.clientWidth, h = stageEl.clientHeight;
+      cv.width = w; cv.height = h; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+      sc = Math.max(w / VW, h / VH); ox = (w - VW * sc) / 2; oy = (h - VH * sc) / 2; shown = -1; paint();
     }
-    function near(i, dir){ for (var k = 0; k < N; k++){ var j = i + k * dir; if (j < 0 || j >= N) break; if (ready[j]) return j; } return -1; }
-    // draw the frame for the exact scroll position, blending the two nearest frames
+    function want(i){
+      if (i < 0 || i >= N || !urls[i] || dec[i]) return;
+      var im = new Image(); dec[i] = { im: im, ok: false };
+      im.onload = function(){ var go = function(){ if (dec[i] && dec[i].im === im){ dec[i].ok = true; if (Math.abs(i - cur) <= 1 || shown < 0) paint(); } }; if (im.decode) im.decode().then(go, go); else go(); };
+      im.src = urls[i];
+    }
+    function trim(){
+      for (var k in dec){ var d = k - cur; if (d < -5 || d > 9) { dec[k].im.src = ''; delete dec[k]; } }
+    }
     function paint(){
-      var a = Math.floor(fpos), f = fpos - a, b = Math.min(N - 1, a + 1);
-      var A = ready[a] ? a : near(a, -1); if (A < 0) A = near(a, 1); if (A < 0) return;
-      var B = ready[b] ? b : -1;
-      var key = A + ':' + B + ':' + (B < 0 ? 0 : Math.round(f * 24));
-      if (key === lastKey) return; lastKey = key;
-      ctx.globalAlpha = 1; ctx.drawImage(imgs[A], ox * rr, oy * rr, VW * sc * rr, VH * sc * rr);
-      if (B >= 0 && B !== A && f > .04){ ctx.globalAlpha = f; ctx.drawImage(imgs[B], ox * rr, oy * rr, VW * sc * rr, VH * sc * rr); ctx.globalAlpha = 1; }
-      hots(Math.round(fpos));
+      var i = cur, use = -1;
+      for (var k = 0; k < N; k++){ if (dec[i - k * dir] && dec[i - k * dir].ok){ use = i - k * dir; break; } if (dec[i + k * dir] && dec[i + k * dir].ok){ use = i + k * dir; break; } }
+      if (use >= 0 && use !== shown){ ctx.drawImage(dec[use].im, ox, oy, VW * sc, VH * sc); shown = use; hots(use); }
+      // decode ahead in the direction of travel
+      for (var j = -2; j <= 6; j++) want(cur + j * dir);
+      trim();
     }
     var pool = [];
     function hots(i){
@@ -620,24 +627,25 @@ html.prod-open{overflow:hidden}
       AmigoShop.open(ids[Math.floor(f * ids.length)]);
     }
     render = function(p){
-      fpos = p * (N - 1); paint();
+      var n = Math.round(p * (N - 1)); if (n !== cur){ dir = n > cur ? 1 : -1; cur = n; paint(); }
       var d = START + p * (END - START), k = 0;
       for (var i = 0; i < chapters.length; i++) if (d >= chapters[i][0]) k = i;
       setChapter(k);
     };
     fit = size;
-    fetch(BASE + 'hots.json').then(function(r){ return r.json(); }).then(function(j){ hs = j; lastKey = ''; paint(); }).catch(function(){});
-    // load the frames in order, a few at a time, decoded before use
-    var next = 0, active = 0;
+    fetch(BASE + 'hots.json').then(function(r){ return r.json(); }).then(function(j){ hs = j; shown = -1; paint(); }).catch(function(){});
+    // download every frame as a small compressed file, nearest to the current spot first
+    var queue = [], active = 0;
+    for (var q = 0; q < N; q++) queue.push(q);
     function pull(){
-      while (active < 6 && next < N){
+      queue.sort(function(x, y){ return Math.abs(x - cur) - Math.abs(y - cur); });
+      while (active < 6 && queue.length){
         (function(i){
           active++;
-          var im = new Image(); im.decoding = 'async';
-          im.onload = function(){ var go = function(){ imgs[i] = im; ready[i] = true; active--; if (Math.abs(i - fpos) < 2 || !lastKey) { lastKey = ''; paint(); } pull(); }; if (im.decode) im.decode().then(go, go); else go(); };
-          im.onerror = function(){ active--; pull(); };
-          im.src = BASE + 'f' + ('00' + i).slice(-3) + '.webp';
-        })(next++);
+          fetch(BASE + 'f' + ('00' + i).slice(-3) + '.webp').then(function(r){ return r.blob(); }).then(function(bl){
+            urls[i] = URL.createObjectURL(bl); active--; if (Math.abs(i - cur) < 8) paint(); pull();
+          }, function(){ active--; pull(); });
+        })(queue.shift());
       }
     }
     pull();

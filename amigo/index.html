@@ -338,14 +338,29 @@ html.prod-open{overflow:hidden}
   var W = 1200, H = 640, D = 7000;          // room width, height, depth
   var FY = H/2, CY = -H/2;                  // floor and ceiling y
   var world = document.getElementById('world'), scene = document.getElementById('scene');
+  // Big walls and floors are drawn at a lower resolution and scaled up in 3D.
+  // Phones (iPhone Safari especially) run out of memory and reload the page
+  // when every surface is a full-size 3D layer.
   function el(parent, cls, w, h, tf, html, style){
     var d = document.createElement('div');
-    d.className = (parent === world ? 'p ' : 'c ') + (cls || '');
-    d.style.width = w + 'px'; d.style.height = h + 'px';
-    if (parent === world) d.style.transform = tf; else { d.style.left = tf[0] + 'px'; d.style.top = tf[1] + 'px'; }
-    if (html) d.innerHTML = html;
-    if (style) for (var k in style) d.style[k] = style[k];
-    parent.appendChild(d); return d;
+    var f = parent === world ? (w * h > 6e6 ? 3 : w * h > 1e6 ? 2 : 1) : 1;
+    var host = d;
+    if (f > 1){
+      d.className = 'p';
+      d.style.width = (w / f) + 'px'; d.style.height = (h / f) + 'px';
+      d.style.transform = tf + ' scale(' + f + ')';
+      host = document.createElement('div');
+      host.className = 'c ' + (cls || '');
+      host.style.cssText = 'left:0;top:0;width:' + w + 'px;height:' + h + 'px;transform:scale(' + (1 / f) + ');transform-origin:0 0';
+      d.appendChild(host); d._inner = host;
+    } else {
+      d.className = (parent === world ? 'p ' : 'c ') + (cls || '');
+      d.style.width = w + 'px'; d.style.height = h + 'px';
+      if (parent === world) d.style.transform = tf; else { d.style.left = tf[0] + 'px'; d.style.top = tf[1] + 'px'; }
+    }
+    if (html) host.innerHTML = html;
+    if (style) for (var k in style) host.style[k] = style[k];
+    (parent._inner || parent).appendChild(d); return d;
   }
   var markSVG = function(sz, col){ return '<svg width="'+sz+'" height="'+sz+'" fill="'+(col||'#fff')+'"><use href="#amigo"/></svg>'; };
 

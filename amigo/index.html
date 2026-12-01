@@ -199,8 +199,7 @@ footer strong{color:var(--glow);font-family:var(--disp);letter-spacing:.16em;fon
 
 /* ---------- tap a product ---------- */
 .tap{cursor:pointer}
-.tapdot{border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(242,106,46,.85),0 0 24px 8px rgba(242,106,46,.6);animation:tapd 1.8s infinite;cursor:pointer}
-@keyframes tapd{50%{box-shadow:0 0 0 14px rgba(242,106,46,.25),0 0 30px 12px rgba(242,106,46,.35)}}
+.tapdot{border-radius:50%;background:#fff;border:5px solid var(--orange);cursor:pointer}
 .unitlabel{font:600 22px/1 var(--disp);color:#fff;background:var(--orange);border-radius:999px;display:grid;place-items:center;letter-spacing:.02em}
 html.prod-open{overflow:hidden}
 .psh{position:fixed;inset:0;z-index:90;background:rgba(11,11,12,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .3s ease}

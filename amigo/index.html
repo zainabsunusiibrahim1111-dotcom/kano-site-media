@@ -197,6 +197,11 @@ footer strong{color:var(--glow);font-family:var(--disp);letter-spacing:.16em;fon
   html{scroll-behavior:auto}
 }
 
+.litecv{position:absolute;inset:0;display:block}
+.litehots{position:absolute;inset:0;z-index:2;pointer-events:none}
+.litehot{position:absolute;left:0;top:0;pointer-events:auto;border:0;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.litehot.dot{border-radius:50%}
+.litehot:active{background:rgba(242,106,46,.18);border-radius:12px}
 /* ---------- tap a product ---------- */
 .tap{cursor:pointer}
 .tapdot{border-radius:50%;background:#fff;border:5px solid var(--orange);cursor:pointer}
@@ -212,6 +217,8 @@ html.prod-open{overflow:hidden}
 .pclose{width:40px;height:40px;border-radius:50%;border:0;background:#f1f1f0;font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
 .part{height:min(40svh,300px);display:grid;place-items:center;background:radial-gradient(70% 70% at 50% 45%,#fff,#f1f0ee)}
 .part svg{height:92%;width:auto;animation:pin .6s cubic-bezier(.34,1.56,.64,1)}
+.part img{width:100%;height:100%;object-fit:cover;animation:pin .6s cubic-bezier(.34,1.56,.64,1)}
+.part{overflow:hidden}
 @keyframes pin{from{transform:scale(.7) rotate(-6deg);opacity:0}}
 .pbody{padding:18px 22px 0}
 .pbody h3{font:700 clamp(28px,7vw,36px)/1.05 var(--disp);letter-spacing:-.025em}
@@ -233,6 +240,8 @@ html.prod-open{overflow:hidden}
 .pstrip button{width:100%;text-align:left;background:#fff;border:1px solid rgba(24,32,46,.12);border-radius:20px;padding:14px;cursor:pointer;color:var(--ink);display:grid;gap:4px;font:inherit}
 .pstrip .pa{height:120px;display:grid;place-items:center;background:#f4f3f1;border-radius:14px;margin-bottom:8px}
 .pstrip .pa svg{height:100px;width:auto}
+.pstrip .pa{overflow:hidden}
+.pstrip .pa img{width:100%;height:100%;object-fit:cover}
 .pstrip b{font-size:15px;line-height:1.2}
 .pstrip span:last-child{font-size:14px;color:var(--orange);font-weight:600}
 .shoph{margin-top:clamp(48px,7vw,88px);font:700 clamp(28px,4.4vw,44px)/1.05 var(--disp);letter-spacing:-.03em}
@@ -332,6 +341,7 @@ html.prod-open{overflow:hidden}
 
 <a class="chat" id="chat" href="https://wa.me/2349077711858?text=Hello%20Amigo%2C%20I%20saw%20your%20store%20online." target="_blank" rel="noopener" aria-label="Chat with Amigo on WhatsApp"><svg class="wag" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.8 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg><span>WhatsApp</span></a>
 
+<script>window.AMIGO_FRAMES = 'https://cdn.jsdelivr.net/gh/zainabsunusiibrahim1111-dotcom/kano-site-media@main/amigo/frames/'; window.AMIGO_N = 120;</script>
 <script>
 (function(){
   /* ================= build the store in 3D ================= */
@@ -422,7 +432,7 @@ html.prod-open{overflow:hidden}
       for (var i = 0; i < n; i++){ var kk = (r + i) % kinds.length; html += '<span class="box tap ' + kinds[kk] + '" data-p="' + prods[kk] + '"></span>'; }
       html += '</div>';
     }
-    u.innerHTML = html; return u;
+    u.innerHTML = html; u.setAttribute('data-prods', prods.join(',')); return u;
   }
   unit(L, 1360, 50, 1040, 580, 6, ['', 'w', 's', ''], ['ip17', 'app3', 'ipadair', 'ip17pm']);
   el(L, 'unitlabel', 260, 44, [1750, 6], 'Tap a box');
@@ -448,18 +458,18 @@ html.prod-open{overflow:hidden}
     });
     items.forEach(function(it){
       var ix = x - w/2 + it[1], iz = d + it[2];
-      var dot = function(dx, dy){ var d0 = el(world, 'tapdot', 16, 16, 'translate3d(' + (ix + dx) + 'px,' + (y + dy) + 'px,' + (-iz + 4) + 'px)'); d0.setAttribute('data-p', it[3]); };
+      var dot = function(dx, dy){ var d0 = el(world, 'tapdot', 16, 16, 'translate3d(' + (ix + dx) + 'px,' + (y + dy) + 'px,' + (-iz + 4) + 'px)'); d0.setAttribute('data-p', it[3]); d0.setAttribute('data-z', iz); };
       if (it[0] === 'phone'){
         el(world, 'stand', 40, 10, 'translate3d(' + (ix - 4) + 'px,' + (y - 10) + 'px,' + (-iz) + 'px)');
-        el(world, 'phone tap', 34, 70, 'translate3d(' + ix + 'px,' + (y - 80) + 'px,' + (-iz - 2) + 'px)').setAttribute('data-p', it[3]);
+        var ph = el(world, 'phone tap', 34, 70, 'translate3d(' + ix + 'px,' + (y - 80) + 'px,' + (-iz - 2) + 'px)'); ph.setAttribute('data-p', it[3]); ph.setAttribute('data-z', iz);
         dot(9, -112);
       } else if (it[0] === 'lap'){
-        el(world, 'lap tap', 140, 90, 'translate3d(' + ix + 'px,' + (y - 90) + 'px,' + (-iz - 92) + 'px)').setAttribute('data-p', it[3]);
+        var lp = el(world, 'lap tap', 140, 90, 'translate3d(' + ix + 'px,' + (y - 90) + 'px,' + (-iz - 92) + 'px)'); lp.setAttribute('data-p', it[3]); lp.setAttribute('data-z', iz + 92);
         el(world, 'lapb tap', 140, 92, 'translate3d(' + ix + 'px,' + (y - 2) + 'px,' + (-iz) + 'px) rotateX(-90deg)').setAttribute('data-p', it[3]);
         var d1 = el(world, 'tapdot', 16, 16, 'translate3d(' + (ix + 62) + 'px,' + (y - 122) + 'px,' + (-iz - 88) + 'px)'); d1.setAttribute('data-p', it[3]);
       } else if (it[0] === 'watch'){
         el(world, 'stand', 30, 26, 'translate3d(' + ix + 'px,' + (y - 26) + 'px,' + (-iz) + 'px)');
-        el(world, 'watch tap', 30, 38, 'translate3d(' + ix + 'px,' + (y - 64) + 'px,' + (-iz - 1) + 'px)').setAttribute('data-p', it[3]);
+        var wt = el(world, 'watch tap', 30, 38, 'translate3d(' + ix + 'px,' + (y - 64) + 'px,' + (-iz - 1) + 'px)'); wt.setAttribute('data-p', it[3]); wt.setAttribute('data-z', iz);
         dot(7, -92);
         el(world, 'card', 70, 48, 'translate3d(' + (ix + 50) + 'px,' + (y - 1) + 'px,' + (-iz + 10) + 'px) rotateX(-90deg)');
       }
@@ -553,6 +563,83 @@ html.prod-open{overflow:hidden}
   var bb = document.querySelector('.brandbar');
   function headTone(){ var gone = walk.getBoundingClientRect().bottom < 80; bb.style.opacity = gone ? 0 : 1; bb.style.visibility = gone ? 'hidden' : 'visible'; }
   addEventListener('scroll', function(){ chatTone(); headTone(); }, {passive:true}); chatTone(); headTone();
+  /* ---- phones: play a pre-rendered walk-through instead of the live 3D store ----
+     Live CSS 3D needs more memory than many phones have; Safari and Chrome on
+     iPhone then reload the page ("Can't open this page"). The frames below were
+     rendered from this same scene, with the tappable products mapped per frame. */
+  var Q = location.search;
+  var LITE = !/[?&]live=1/.test(Q) && (matchMedia('(pointer: coarse)').matches || innerWidth < 900);
+  window.__amigo = { render: render, START: START, END: END, live: !LITE };
+  if (LITE) (function(){
+    var BASE = window.AMIGO_FRAMES, N = window.AMIGO_N || 0;
+    if (!BASE || !N){ return; }
+    scene.style.display = 'none';
+    var stageEl = scene.parentNode;
+    var cv = document.createElement('canvas'); cv.className = 'litecv'; cv.setAttribute('aria-hidden', 'true');
+    stageEl.insertBefore(cv, scene);
+    var hl = document.createElement('div'); hl.className = 'litehots'; stageEl.insertBefore(hl, scene.nextSibling);
+    var ctx = cv.getContext('2d'), blobs = new Array(N), bmps = {}, order = [], want = 0, hs = [], drawn = -1, busy = false;
+    var VW = 390, VH = 844, sc = 1, ox = 0, oy = 0;
+    function size(){
+      var w = stageEl.clientWidth, h = stageEl.clientHeight, r = Math.min(devicePixelRatio || 1, 2);
+      cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+      sc = Math.max(w / VW, h / VH); ox = (w - VW * sc) / 2; oy = (h - VH * sc) / 2; drawn = -1; paint();
+    }
+    function nearest(i){ for (var k = 0; k < N; k++){ if (blobs[i - k]) return i - k; if (blobs[i + k]) return i + k; } return -1; }
+    function paint(){
+      var i = nearest(want); if (i < 0 || i === drawn || busy) return;
+      if (bmps[i]){ blit(i); return; }
+      busy = true;
+      var done = function(b){ busy = false; bmps[i] = b; order.push(i); while (order.length > 4){ var o = order.shift(); if (bmps[o] && bmps[o].close) bmps[o].close(); delete bmps[o]; } blit(i); paint(); };
+      if (window.createImageBitmap) createImageBitmap(blobs[i]).then(done, function(){ busy = false; });
+      else { var im = new Image(); im.onload = function(){ done(im); }; im.src = URL.createObjectURL(blobs[i]); }
+    }
+    function blit(i){
+      var r = cv.width / stageEl.clientWidth, b = bmps[i];
+      ctx.drawImage(b, ox * r, oy * r, VW * sc * r, VH * sc * r); drawn = i; hots(i);
+    }
+    var pool = [];
+    function hots(i){
+      var list = hs[i] || [];
+      for (var k = 0; k < Math.max(list.length, pool.length); k++){
+        var b = pool[k];
+        if (!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'litehot'; b.addEventListener('click', tapHot); hl.appendChild(b); pool.push(b); }
+        var h = list[k];
+        if (!h){ b.hidden = true; continue; }
+        b.hidden = false; b._h = h;
+        b.style.transform = 'translate(' + (ox + h[0] * sc).toFixed(1) + 'px,' + (oy + h[1] * sc).toFixed(1) + 'px)';
+        b.style.width = Math.max(44, h[2] * sc) + 'px'; b.style.height = Math.max(44, h[3] * sc) + 'px';
+        b.classList.toggle('dot', h[5] === 1);
+        b.setAttribute('aria-label', 'See specs and price');
+      }
+    }
+    function tapHot(e){
+      var h = this._h; if (!h || !window.AmigoShop) return;
+      var ids = h[4].split(',');
+      var r = this.getBoundingClientRect(), f = Math.min(.999, Math.max(0, (e.clientX - r.left) / r.width));
+      AmigoShop.open(ids[Math.floor(f * ids.length)]);
+    }
+    render = function(p){
+      want = Math.round(p * (N - 1)); paint();
+      var d = START + p * (END - START), k = 0;
+      for (var i = 0; i < chapters.length; i++) if (d >= chapters[i][0]) k = i;
+      setChapter(k);
+    };
+    fit = size;
+    fetch(BASE + 'hots.json').then(function(r){ return r.json(); }).then(function(j){ hs = j; drawn = -1; paint(); }).catch(function(){});
+    // load the frames, the first one first, then in order, a few at a time
+    var next = 0, active = 0;
+    function pull(){
+      while (active < 4 && next < N){
+        (function(i){
+          active++;
+          fetch(BASE + 'f' + ('00' + i).slice(-3) + '.webp').then(function(r){ return r.blob(); }).then(function(b){ blobs[i] = b; active--; if (Math.abs(i - want) < 3 || drawn < 0) paint(); pull(); }, function(){ active--; pull(); });
+        })(next++);
+      }
+    }
+    pull();
+    size();
+  })();
   fit(); render(0);
   addEventListener('scroll', onScroll, {passive:true});
   addEventListener('resize', function(){ fit(); onScroll(); });
@@ -590,7 +677,7 @@ html.prod-open{overflow:hidden}
       <div class="pprice" id="pPrice"></div>
       <div class="pcolrow"><div class="pcols" id="pCols"></div><span class="pcolname" id="pColName"></span></div>
       <dl class="pspecs" id="pSpecs"></dl>
-      <p class="pnote">Sample prices for this design. Ask Amigo for today's price and stock.</p>
+      <p class="pnote">Sample prices for this design. Product photos: Apple. Ask Amigo for today's price and stock.</p>
       <a class="porder" id="pOrder" href="#" target="_blank" rel="noopener"><svg class="wag" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9z"/></svg>Ask on WhatsApp</a>
     </div>
   </div>
@@ -601,25 +688,25 @@ html.prod-open{overflow:hidden}
   var WA = '2349077711858';
   /* Sample prices for the demo, based on Nigerian retail in late 2026. Amigo swaps in its own. */
   var P = {
-    ip17pm: { t: 'phone', name: 'iPhone 17 Pro Max', from: 3300000, cols: [['Cosmic Orange', '#e8763a'], ['Deep Blue', '#2f3d5c'], ['Silver', '#dcdde0']],
+    ip17pm: { img: 'https://www.apple.com/newsroom/images/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max/article/Apple-iPhone-17-Pro-color-lineup-250909_inline.jpg.large.jpg', t: 'phone', name: 'iPhone 17 Pro Max', from: 3300000, cols: [['Cosmic Orange', '#e8763a'], ['Deep Blue', '#2f3d5c'], ['Silver', '#dcdde0']],
       specs: [['Display', '6.9″ ProMotion, up to 120Hz'], ['Chip', 'A19 Pro'], ['Cameras', 'Three 48MP: main, ultra wide, 8x telephoto'], ['Storage', '256GB, 512GB, 1TB, 2TB'], ['Battery', 'Longest battery life on an iPhone']] },
-    ip17p: { t: 'phone', name: 'iPhone 17 Pro', from: 2850000, cols: [['Cosmic Orange', '#e8763a'], ['Deep Blue', '#2f3d5c'], ['Silver', '#dcdde0']],
+    ip17p: { img: 'https://www.apple.com/newsroom/images/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max/article/Apple-iPhone-17-Pro-cosmic-orange-250909_inline.jpg.large.jpg', t: 'phone', name: 'iPhone 17 Pro', from: 2850000, cols: [['Cosmic Orange', '#e8763a'], ['Deep Blue', '#2f3d5c'], ['Silver', '#dcdde0']],
       specs: [['Display', '6.3″ ProMotion, up to 120Hz'], ['Chip', 'A19 Pro'], ['Cameras', 'Three 48MP: main, ultra wide, 8x telephoto'], ['Storage', '256GB, 512GB, 1TB'], ['Build', 'Aluminium unibody, Ceramic Shield 2']] },
-    ipair: { t: 'phone', name: 'iPhone Air', from: 2350000, cols: [['Sky Blue', '#cfe0f0'], ['Light Gold', '#efe3c8'], ['Cloud White', '#f3f3f0'], ['Space Black', '#2a2a2c']],
+    ipair: { img: 'https://www.apple.com/newsroom/images/2025/09/introducing-iphone-air-a-powerful-new-iphone-with-a-breakthrough-design/article/Apple-iPhone-Air-color-lineup-250909_big.jpg.large.jpg', t: 'phone', name: 'iPhone Air', from: 2350000, cols: [['Sky Blue', '#cfe0f0'], ['Light Gold', '#efe3c8'], ['Cloud White', '#f3f3f0'], ['Space Black', '#2a2a2c']],
       specs: [['Display', '6.5″ ProMotion, up to 120Hz'], ['Chip', 'A19 Pro'], ['Camera', '48MP Fusion'], ['Design', '5.6 mm thin, titanium frame'], ['Storage', '256GB, 512GB, 1TB']] },
-    ip17: { t: 'phone', name: 'iPhone 17', from: 1950000, cols: [['Lavender', '#d9cdea'], ['Sage', '#c9d6c1'], ['Mist Blue', '#bfd0e0'], ['White', '#f3f3f0'], ['Black', '#2a2a2c']],
+    ip17: { img: 'https://www.apple.com/newsroom/images/2025/09/apple-debuts-iphone-17/article/Apple-iPhone-17-color-lineup-250909_big.jpg.large.jpg', t: 'phone', name: 'iPhone 17', from: 1950000, cols: [['Lavender', '#d9cdea'], ['Sage', '#c9d6c1'], ['Mist Blue', '#bfd0e0'], ['White', '#f3f3f0'], ['Black', '#2a2a2c']],
       specs: [['Display', '6.3″ ProMotion, up to 120Hz'], ['Chip', 'A19'], ['Cameras', '48MP Fusion and 48MP ultra wide'], ['Front camera', '18MP Center Stage'], ['Storage', '256GB, 512GB']] },
-    ip16: { t: 'phone', name: 'iPhone 16', from: 1450000, cols: [['Ultramarine', '#6f7fe0'], ['Teal', '#9cc7c0'], ['Pink', '#f1c4d2'], ['White', '#f3f3f0'], ['Black', '#2a2a2c']],
+    ip16: { img: 'https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/Apple-iPhone-16-finish-lineup-240909_big.jpg.large.jpg', t: 'phone', name: 'iPhone 16', from: 1450000, cols: [['Ultramarine', '#6f7fe0'], ['Teal', '#9cc7c0'], ['Pink', '#f1c4d2'], ['White', '#f3f3f0'], ['Black', '#2a2a2c']],
       specs: [['Display', '6.1″ Super Retina XDR'], ['Chip', 'A18'], ['Cameras', '48MP Fusion and 12MP ultra wide'], ['Buttons', 'Camera Control and Action button'], ['Storage', '128GB, 256GB, 512GB']] },
-    mba: { t: 'lap', name: 'MacBook Air 13″ (M4)', from: 1900000, cols: [['Sky Blue', '#bcd0de'], ['Silver', '#dcdde0'], ['Starlight', '#e9e1d3'], ['Midnight', '#2d3340']],
+    mba: { img: 'https://www.apple.com/newsroom/images/2025/03/apple-introduces-the-new-macbook-air-with-the-m4-chip-and-a-sky-blue-color/article/Apple-MacBook-Air-sky-blue-250305_big.jpg.large.jpg', t: 'lap', name: 'MacBook Air 13″ (M4)', from: 1900000, cols: [['Sky Blue', '#bcd0de'], ['Silver', '#dcdde0'], ['Starlight', '#e9e1d3'], ['Midnight', '#2d3340']],
       specs: [['Display', '13.6″ Liquid Retina'], ['Chip', 'Apple M4, 10-core CPU'], ['Memory', '16GB unified memory'], ['Storage', '256GB SSD and up'], ['Battery', 'Up to 18 hours']] },
-    mbp: { t: 'lap', name: 'MacBook Pro 14″ (M5)', from: 3200000, cols: [['Space Black', '#2b2b2d'], ['Silver', '#dcdde0']],
+    mbp: { img: 'https://www.apple.com/newsroom/images/2025/10/apple-unveils-new-14-inch-macbook-pro-powered-by-the-m5-chip/article/Apple-MacBook-Pro-14-in-hero-251015_big.jpg.large.jpg', t: 'lap', name: 'MacBook Pro 14″ (M5)', from: 3200000, cols: [['Space Black', '#2b2b2d'], ['Silver', '#dcdde0']],
       specs: [['Display', '14.2″ Liquid Retina XDR'], ['Chip', 'Apple M5'], ['Memory', '16GB unified memory'], ['Storage', '512GB SSD and up'], ['Battery', 'Up to 24 hours']] },
-    aw11: { t: 'watch', name: 'Apple Watch Series 11', from: 850000, cols: [['Jet Black', '#232325'], ['Rose Gold', '#e8c8b8'], ['Silver', '#dcdde0'], ['Space Grey', '#6b6d72']],
+    aw11: { img: 'https://www.apple.com/newsroom/images/2025/09/apple-debuts-apple-watch-series-11-featuring-groundbreaking-health-insights/article/Apple-Watch-Series-11-hero-250909_big.jpg.large.jpg', t: 'watch', name: 'Apple Watch Series 11', from: 850000, cols: [['Jet Black', '#232325'], ['Rose Gold', '#e8c8b8'], ['Silver', '#dcdde0'], ['Space Grey', '#6b6d72']],
       specs: [['Sizes', '42mm and 46mm'], ['Display', 'Always-On Retina'], ['Health', 'Sleep score, ECG, blood oxygen'], ['Battery', 'Up to 24 hours'], ['Water', 'Swimproof, 50 m']] },
-    awu3: { t: 'watch', name: 'Apple Watch Ultra 3', from: 1500000, cols: [['Natural Titanium', '#c9c3b8'], ['Black Titanium', '#2b2b2d']],
+    awu3: { img: 'https://www.apple.com/newsroom/images/2025/09/introducing-apple-watch-ultra-3/article/Apple-Watch-Ultra-3-hero-250909_big.jpg.large.jpg', t: 'watch', name: 'Apple Watch Ultra 3', from: 1500000, cols: [['Natural Titanium', '#c9c3b8'], ['Black Titanium', '#2b2b2d']],
       specs: [['Case', '49mm titanium'], ['Display', 'Biggest Apple Watch display'], ['Safety', 'Satellite Emergency SOS'], ['Battery', 'Up to 42 hours'], ['Water', 'Dive-ready to 40 m']] },
-    app3: { t: 'buds', name: 'AirPods Pro 3', from: 450000, cols: [['White', '#f6f6f4']],
+    app3: { img: 'https://www.apple.com/newsroom/images/2025/09/introducing-airpods-pro-3-the-ultimate-audio-experience/article/Apple-AirPods-Pro-3-hero-250909_inline.jpg.large.jpg', t: 'buds', name: 'AirPods Pro 3', from: 450000, cols: [['White', '#f6f6f4']],
       specs: [['Sound', 'Active Noise Cancellation'], ['Health', 'Heart-rate sensing in workouts'], ['Battery', 'Up to 8 hours listening'], ['Fit', 'Five ear-tip sizes'], ['Case', 'USB-C, Find My']] },
     ipadair: { t: 'tab', name: 'iPad Air 11″ (M3)', from: 1150000, cols: [['Space Grey', '#6b6d72'], ['Blue', '#b9cbe0'], ['Purple', '#d7cbe6'], ['Starlight', '#e9e1d3']],
       specs: [['Display', '11″ Liquid Retina'], ['Chip', 'Apple M3'], ['Storage', '128GB and up'], ['Pencil', 'Works with Apple Pencil Pro'], ['Camera', '12MP front and back']] },
@@ -652,7 +739,9 @@ html.prod-open{overflow:hidden}
 
   function setCol(i) {
     colIdx = i; var c = cur.cols[i];
-    pArt.innerHTML = art(cur.t, c[1]);
+    if (cur.img){
+      if (!pArt.querySelector('img')){ pArt.innerHTML = '<img alt="" decoding="async">'; var im = pArt.firstChild; im.onerror = function(){ cur.img = null; pArt.innerHTML = art(cur.t, cur.cols[colIdx][1]); }; im.src = cur.img; im.alt = cur.name; }
+    } else pArt.innerHTML = art(cur.t, c[1]);
     pColName.textContent = c[0];
     pCols.querySelectorAll('button').forEach(function (b, j) { b.setAttribute('aria-pressed', j === i); });
     pOrder.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Hello Amigo, is the ' + cur.name + ' in ' + c[0] + ' available? I saw it on your website at ' + naira(cur.from) + '.');
@@ -660,7 +749,7 @@ html.prod-open{overflow:hidden}
   function open(id) {
     cur = P[id]; if (!cur) return;
     lastFocus = document.activeElement;
-    pName.textContent = cur.name;
+    pName.textContent = cur.name; pArt.innerHTML = '';
     pPrice.textContent = 'From ' + naira(cur.from);
     pSpecs.innerHTML = cur.specs.map(function (s) { return '<div><dt>' + s[0] + '</dt><dd>' + s[1] + '</dd></div>'; }).join('');
     pCols.innerHTML = cur.cols.map(function (c, i) { return '<button type="button" style="--c:' + c[1] + '" aria-label="' + c[0] + '" aria-pressed="false" data-i="' + i + '"></button>'; }).join('');
@@ -689,11 +778,12 @@ html.prod-open{overflow:hidden}
   var strip = document.getElementById('pstrip');
   if (strip) strip.innerHTML = ORDER.map(function (id) {
     var p = P[id];
-    return '<li><button type="button" data-id="' + id + '"><span class="pa">' + art(p.t, p.cols[0][1]) + '</span><b>' + p.name + '</b><span>From ' + naira(p.from) + '</span></button></li>';
+    var pic = p.img ? '<img src="' + p.img + '" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=window.AmigoShop.art(\'' + p.t + '\',\'' + p.cols[0][1] + '\')">' : art(p.t, p.cols[0][1]);
+    return '<li><button type="button" data-id="' + id + '"><span class="pa">' + pic + '</span><b>' + p.name + '</b><span>From ' + naira(p.from) + '</span></button></li>';
   }).join('');
   if (strip) strip.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) open(b.dataset.id); });
 
-  window.AmigoShop = { open: open, P: P };
+  window.AmigoShop = { open: open, P: P, art: art };
 })();
 
 </script>

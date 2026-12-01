@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amigo · Apple & Samsung store, Kano</title>
+<meta name="description" content="Walk through Amigo, the Apple and Samsung store at Kano Economic City, Kumbotso. Phones, watches, laptops, repairs and trade-in.">
+<meta name="theme-color" content="#141c2b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Amigo palette, taken from the store itself */
+  --navy:#0b0b0c;      /* night sky and sign band */
+  --sign:#141415;      /* storefront fascia */
+  --glow:#ffffff; --orange:#f26a2e; --grey:#4b4b4e;      /* backlit letters */
+  --wood:#b06e2f;      /* honey wood panels and tables */
+  --wood-d:#7a4519;
+  --wood-l:#cf8b45;
+  --wall:#f5f4f1;      /* white walls */
+  --marble:#dedcd7;    /* floor */
+  --g:#f26a2e; --p:#ffffff; --b:#ff9a5c; /* ceiling light rings */
+  --ink:#111113; --muted:#6b6b70;
+  --wa:#1faf5a;
+  --disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,sans-serif;background:var(--navy);color:var(--glow);line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.skip{position:absolute;left:-999px;top:8px;background:var(--orange);color:#fff;padding:10px 14px;border-radius:8px;z-index:100;font-weight:700}
+.skip:focus{left:8px}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:4px}
+.mark{width:1em;height:1em;display:inline-block;vertical-align:-.12em}
+
+/* ---------- header ---------- */
+.brandbar{transition:opacity .25s ease;position:fixed;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 14px) clamp(18px,4vw,44px) 0;pointer-events:none}
+.brandbar a{pointer-events:auto;text-decoration:none}
+.logo{font-family:var(--disp);font-weight:600;letter-spacing:.16em;font-size:15px;display:flex;align-items:center;gap:8px;color:var(--glow)}
+.skiptour{font-size:13px;font-weight:600;background:rgba(11,11,12,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18)}
+
+/* ---------- coded walk-through ---------- */
+.walk{position:relative;height:900vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 70% at 50% 10%,#232325 0%,var(--navy) 60%)}
+.scene{position:absolute;inset:0;perspective-origin:50% 50%;overflow:hidden}
+.world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.p{position:absolute;left:0;top:0;transform-origin:0 0;backface-visibility:visible}
+.c{position:absolute}
+
+/* surfaces */
+.floor{background-color:var(--marble);
+  background-image:
+    linear-gradient(to bottom,rgba(255,255,255,.35),rgba(255,255,255,0) 30%),
+    repeating-linear-gradient(0deg,transparent 0 238px,rgba(110,110,110,.16) 238px 240px),
+    repeating-linear-gradient(90deg,transparent 0 238px,rgba(110,110,110,.16) 238px 240px),
+    linear-gradient(118deg,transparent 47%,rgba(140,140,140,.22) 48.5%,transparent 50%),
+    linear-gradient(62deg,transparent 30%,rgba(160,160,160,.16) 31%,transparent 32.5%);
+  background-size:auto,auto,auto,520px 700px,380px 460px}
+.ground{background:linear-gradient(to bottom,#2b2f36,#3a3e45)}
+.ceil{background:linear-gradient(to bottom,#fbfaf7,#e9e6df)}
+.wallL{background:linear-gradient(90deg,#f6f3ed,#e2ded6)}
+.wallR{background:linear-gradient(270deg,#f6f3ed,#e2ded6)}
+.back{background:var(--sign)}
+.woodp{background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 23px),
+  linear-gradient(90deg,var(--wood-d),var(--wood) 18%,var(--wood-l) 48%,var(--wood) 78%,var(--wood-d));
+  box-shadow:inset 0 0 0 4px rgba(90,46,12,.45)}
+.woodt{background:linear-gradient(to bottom,var(--wood-l),var(--wood) 60%,#9a5b24)}
+.woodf{background:linear-gradient(to bottom,var(--wood),var(--wood-d))}
+.facade{background:var(--sign)}
+.cove{background:linear-gradient(to bottom,rgba(120,150,255,.0),rgba(255,255,255,.6));filter:blur(2px)}
+
+/* sign */
+.signtxt{display:flex;align-items:center;gap:30px;font-family:var(--disp);font-weight:500;letter-spacing:.1em;color:#fff;text-shadow:0 0 16px rgba(255,255,255,.85),0 0 46px rgba(255,255,255,.45)}
+.signtxt svg{filter:drop-shadow(0 0 12px rgba(255,255,255,.7))}
+
+/* glass doors */
+.glass{background:linear-gradient(105deg,rgba(210,225,255,.16),rgba(210,225,255,.05) 40%,rgba(255,255,255,.18) 55%,rgba(210,225,255,.06));border:3px solid rgba(220,230,245,.35)}
+.glass i{position:absolute;top:44%;width:10px;height:120px;background:#161616;border-radius:6px}
+
+/* shelves and boxes */
+.unit{background:#5b3413;box-shadow:inset 0 0 0 10px var(--wood);display:flex;flex-direction:column;justify-content:space-around;padding:14px 16px}
+.shelf{display:flex;align-items:flex-end;justify-content:space-around;height:100%;border-bottom:6px solid var(--wood-l)}
+.box{width:34px;height:44px;background:#f7f7f4;border-top:6px solid #2a2a2c;box-shadow:inset -4px 0 0 rgba(0,0,0,.07)}
+.box.w{border-top-color:#f7f7f4}
+.box.s{width:48px;height:34px;border-top:0;background:linear-gradient(#fafaf8,#ecece8)}
+.grid{display:grid;gap:16px 14px;padding:24px;align-content:center;justify-content:center}
+.case{width:30px;height:52px;border-radius:7px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 2px 0 rgba(0,0,0,.25)}
+.case::after{content:"";display:block;width:10px;height:10px;margin:6px;border-radius:3px;background:rgba(0,0,0,.35)}
+
+.tv{background:#0e1118;border:6px solid #050608}
+.tv div{position:absolute;inset:0;background:linear-gradient(135deg,#2c3c6a,#9b5cff 55%,#ff8f6b);opacity:.85}
+.walltext{font-family:var(--disp);font-weight:800;letter-spacing:.18em;color:#1b1f26;white-space:nowrap}
+.door{background:linear-gradient(to bottom,#27365c,#3b4f84);box-shadow:inset 0 0 0 14px var(--wood),inset 0 0 0 22px var(--wood-d)}
+.ring{border-radius:50%;border:9px solid var(--g);box-shadow:0 0 30px 6px var(--g),inset 0 0 22px var(--g);animation:led 9s infinite steps(1)}
+.ring:nth-child(2n){animation-delay:-3s}.ring:nth-child(3n){animation-delay:-6s}
+@keyframes led{0%{border-color:var(--g);box-shadow:0 0 30px 6px var(--g),inset 0 0 22px var(--g)}33%{border-color:var(--p);box-shadow:0 0 30px 6px var(--p),inset 0 0 22px var(--p)}66%{border-color:var(--b);box-shadow:0 0 30px 6px var(--b),inset 0 0 22px var(--b)}}
+.spot{border-radius:50%;background:#fff;box-shadow:0 0 22px 8px rgba(255,255,255,.9)}
+.shine{border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.75),rgba(255,255,255,0))}
+.phone{border-radius:7px;background:#121417;box-shadow:inset 0 0 0 2px #2b2d33}
+.phone::after{content:"";position:absolute;inset:3px;border-radius:5px;background:linear-gradient(160deg,var(--b),var(--p) 60%,#ff7aa8)}
+.stand{background:linear-gradient(#e9e9e9,#bdbdbd);border-radius:4px}
+.lap{background:#2a2c31;border-radius:6px 6px 0 0}
+.lap::after{content:"";position:absolute;inset:5px;background:linear-gradient(160deg,#1f3a5a,#3c7a6a 60%,#c9a46a)}
+.lapb{background:linear-gradient(#cfd1d6,#a9acb3)}
+.watch{border-radius:9px;background:#191b1f;box-shadow:inset 0 0 0 3px #6f727a}
+.card{background:#fff;box-shadow:inset 0 -10px 0 #3bbf74}
+.chairS{background:#5b4231}.chairB{background:linear-gradient(#6c4f3b,#4c3626);border-radius:10px 10px 2px 2px}
+.pot{background:linear-gradient(#b5523a,#7e3424);border-radius:0 0 18px 18px}
+.leaf{border-radius:50%;background:radial-gradient(circle at 40% 40%,#4f9a4a,#22612c)}
+.window{background:linear-gradient(to bottom,#0f1729,#1b2740);box-shadow:inset 0 0 0 8px #c9ccd2}
+.stairs{background:repeating-linear-gradient(-36deg,#fafafa 0 26px,#d9d9d9 26px 30px)}
+
+/* captions */
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(11,11,12,.92) 0%,rgba(11,11,12,.55) 30%,rgba(11,11,12,0) 55%),linear-gradient(to bottom,rgba(11,11,12,.55),rgba(11,11,12,0) 16%)}
+.say{position:absolute;z-index:3;left:clamp(20px,4.5vw,64px);right:84px;bottom:calc(env(safe-area-inset-bottom) + clamp(36px,8vh,96px));max-width:760px}
+.where{font-size:14px;color:#c9c9cd;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 0 rgba(242,106,46,.6);animation:pulse 2.4s infinite;flex:none}
+.dot.off{background:#8a8a90;animation:none;box-shadow:none}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(242,106,46,0)}100%{box-shadow:0 0 0 0 rgba(242,106,46,0)}}
+.say h1{font-family:var(--disp);font-weight:700;font-size:clamp(44px,7vw,104px);line-height:1;letter-spacing:-.035em;text-wrap:balance;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.say p{margin-top:14px;font-size:clamp(16px,1.5vw,20px);color:#d6d6da;max-width:34ch}
+.swap{transition:opacity .22s ease,transform .22s ease}
+.swap.out{opacity:0;transform:translateY(10px)}
+.meter{position:absolute;z-index:3;right:clamp(18px,3vw,40px);top:50%;transform:translateY(-50%);width:3px;height:140px;background:rgba(255,255,255,.18);border-radius:3px;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;width:100%;height:0;background:var(--orange)}
+
+/* ---------- content sections ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+.sect{padding:clamp(64px,10vw,128px) 0}
+.sect h2{font-family:var(--disp);font-weight:700;font-size:clamp(40px,6.4vw,88px);line-height:1;letter-spacing:-.035em;text-wrap:balance}
+.lead{margin-top:18px;font-size:clamp(17px,1.6vw,20px);max-width:44ch}
+.light{background:var(--wall);color:var(--ink)}
+.light .lead{color:var(--muted)}
+
+.rows{margin-top:clamp(32px,5vw,64px);border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:96px 1fr minmax(0,36ch);gap:clamp(14px,3vw,40px);align-items:center;padding:20px 0;border-bottom:1px solid rgba(24,32,46,.18)}
+.tile{width:96px;height:96px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#2c2c2f,#141415);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.tile svg{width:54px;height:54px;fill:none;stroke:currentColor;color:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.row h3{font-family:var(--disp);font-weight:700;font-size:clamp(28px,4.4vw,56px);line-height:1.05;letter-spacing:-.03em}
+.row p{color:var(--muted);font-size:16px}
+@media (max-width:700px){
+  .row{grid-template-columns:72px 1fr;align-items:start}
+  .tile{width:72px;height:72px;border-radius:14px}.tile svg{width:40px;height:40px}
+  .row p{grid-column:2;margin-top:-8px;font-size:15px}
+  .row h3{font-size:clamp(26px,8vw,40px)}
+}
+
+.review{background:var(--sign);color:var(--glow)}
+.review .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,6vw,88px);align-items:center}
+.review h2{}
+.review .lead{color:#b5b5ba}
+.review ol{margin-top:26px;list-style:none;display:grid;gap:12px;max-width:44ch;counter-reset:s}
+.review li{counter-increment:s;padding-left:46px;position:relative;color:#e8e8ea;font-size:17px}
+.review li::before{content:counter(s);position:absolute;left:0;top:-1px;width:30px;height:30px;border-radius:50%;background:var(--orange);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+.qr{background:#fff;border-radius:22px;padding:22px;max-width:340px;justify-self:center;color:var(--ink);text-align:center;box-shadow:0 0 0 6px rgba(242,106,46,.22),0 26px 60px -24px rgba(0,0,0,.6)}
+.qr img{width:100%;height:auto;display:block;image-rendering:pixelated}
+.qr small{display:block;margin-top:10px;font-size:14px;color:var(--muted)}
+@media (max-width:860px){.review .grid{grid-template-columns:1fr}}
+
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:17px;text-decoration:none;padding:15px 22px;border-radius:999px;border:2px solid transparent;transition:transform .15s ease;min-height:50px}
+.btn:active{transform:scale(.97)}
+.btn.wa{background:var(--ink);color:#fff}
+.btn.wa .wag{fill:#fff}
+.btn.wood{background:var(--orange);color:#fff}
+.btn.line{border-color:var(--ink);color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+
+.visit{background:var(--marble);background-image:linear-gradient(118deg,transparent 47%,rgba(140,140,140,.18) 48.5%,transparent 50%);background-size:640px 800px}
+.visit .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,88px)}
+.addr{font-size:clamp(20px,2.2vw,26px);font-weight:600;margin-top:20px;line-height:1.3}
+.status{display:inline-flex;align-items:center;gap:10px;margin-top:22px;font-weight:700;background:#fff;border:1px solid rgba(24,32,46,.14);padding:9px 16px;border-radius:999px}
+.hours{width:100%;border-collapse:collapse;margin-top:8px}
+.hours td{padding:13px 0;border-bottom:1px solid rgba(24,32,46,.18);font-size:18px}
+.hours td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.hours tr.today td{font-weight:700;color:var(--orange)}
+.hours tr.today td:first-child::after{content:" · today";font-weight:600;font-size:14px;color:var(--muted)}
+@media (max-width:860px){.visit .grid{grid-template-columns:1fr}}
+
+footer{background:var(--navy);color:#8a8a90;font-size:14px;padding:30px 0 calc(env(safe-area-inset-bottom) + 84px)}
+footer .wrap{display:flex;gap:18px 32px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+footer strong{color:var(--glow);font-family:var(--disp);letter-spacing:.16em;font-weight:600;display:flex;gap:8px;align-items:center}
+
+/* WhatsApp: a small glass button, not a banner */
+.chat{position:fixed;z-index:50;right:max(16px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 16px);display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 13px;border-radius:999px;text-decoration:none;font-size:15px;font-weight:600;letter-spacing:.01em;color:var(--glow);background:rgba(11,11,12,.55);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 24px -10px rgba(0,0,0,.55);transition:transform .1s ease-out,background .2s ease}
+.chat:active{transform:scale(.96)}
+.chat:hover{background:rgba(11,11,12,.72)}
+.chat .wag{width:20px;height:20px;fill:#fff}
+.chat.on-light{color:var(--ink);background:rgba(255,255,255,.62);border-color:rgba(24,32,46,.12)}
+.chat.on-light .wag{fill:var(--ink)}
+@media (max-width:520px){.chat span{display:none}.chat{width:48px;padding:0;justify-content:center}.chat .wag{width:23px;height:23px}}
+@media (prefers-reduced-transparency:reduce){.chat{background:var(--navy)}.chat.on-light{background:#fff}}
+.wag{width:20px;height:20px;fill:currentColor;flex:none}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+
+/* ---------- tap a product ---------- */
+.tap{cursor:pointer}
+.tapdot{border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(242,106,46,.85),0 0 24px 8px rgba(242,106,46,.6);animation:tapd 1.8s infinite;cursor:pointer}
+@keyframes tapd{50%{box-shadow:0 0 0 14px rgba(242,106,46,.25),0 0 30px 12px rgba(242,106,46,.35)}}
+.unitlabel{font:600 22px/1 var(--disp);color:#fff;background:var(--orange);border-radius:999px;display:grid;place-items:center;letter-spacing:.02em}
+html.prod-open{overflow:hidden}
+.psh{position:fixed;inset:0;z-index:90;background:rgba(11,11,12,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .3s ease}
+.psh[hidden]{display:none}
+.psh.open{opacity:1}
+.pcard{width:min(520px,100%);max-height:94svh;overflow:auto;background:#fff;color:var(--ink);border-radius:28px 28px 0 0;transform:translateY(60px);transition:transform .5s cubic-bezier(.2,.9,.25,1);padding:0 0 calc(env(safe-area-inset-bottom) + 18px)}
+.psh.open .pcard{transform:none}
+@media (min-width:760px){.psh{align-items:center}.pcard{border-radius:28px}}
+.ptop{display:flex;justify-content:flex-end;padding:14px 14px 0}
+.pclose{width:40px;height:40px;border-radius:50%;border:0;background:#f1f1f0;font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+.part{height:min(40svh,300px);display:grid;place-items:center;background:radial-gradient(70% 70% at 50% 45%,#fff,#f1f0ee)}
+.part svg{height:92%;width:auto;animation:pin .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pin{from{transform:scale(.7) rotate(-6deg);opacity:0}}
+.pbody{padding:18px 22px 0}
+.pbody h3{font:700 clamp(28px,7vw,36px)/1.05 var(--disp);letter-spacing:-.025em}
+.pprice{margin-top:8px;font:600 22px/1 var(--disp);color:var(--orange);font-variant-numeric:tabular-nums}
+.pcolrow{display:flex;align-items:center;gap:12px;margin-top:18px}
+.pcols{display:flex;gap:10px}
+.pcols button{width:30px;height:30px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.18);cursor:pointer}
+.pcols button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--orange)}
+.pcolname{font-size:14px;color:var(--muted)}
+.pspecs{margin-top:18px;border-top:1px solid #ececea}
+.pspecs div{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid #ececea;font-size:15px}
+.pspecs dt{color:var(--muted)}
+.pspecs dd{font-weight:600}
+.pnote{font-size:12.5px;color:var(--muted);margin-top:12px}
+.porder{display:flex;align-items:center;justify-content:center;gap:10px;height:54px;margin-top:16px;border-radius:16px;background:var(--ink);color:#fff;font-weight:700;font-size:16px;text-decoration:none}
+.porder .wag{fill:#fff}
+.pstrip{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:clamp(28px,4vw,48px);padding-bottom:8px}
+.pstrip li{scroll-snap-align:start}
+.pstrip button{width:100%;text-align:left;background:#fff;border:1px solid rgba(24,32,46,.12);border-radius:20px;padding:14px;cursor:pointer;color:var(--ink);display:grid;gap:4px;font:inherit}
+.pstrip .pa{height:120px;display:grid;place-items:center;background:#f4f3f1;border-radius:14px;margin-bottom:8px}
+.pstrip .pa svg{height:100px;width:auto}
+.pstrip b{font-size:15px;line-height:1.2}
+.pstrip span:last-child{font-size:14px;color:var(--orange);font-weight:600}
+.shoph{margin-top:clamp(48px,7vw,88px);font:700 clamp(28px,4.4vw,44px)/1.05 var(--disp);letter-spacing:-.03em}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="amigo" viewBox="0 0 40 40"><path d="M19 37C10 34 5 25 6 14c8 3 13 11 13 23z"/><path d="M21 37c9-3 14-12 13-23-8 3-13 11-13 23z"/><circle cx="20" cy="9" r="4.8" fill="#f26a2e"/></symbol>
+</svg>
+<a class="skip" href="#inside">Skip the walk-through</a>
+
+<header class="brandbar">
+  <a class="logo" href="#top" aria-label="Amigo home"><svg class="mark" fill="currentColor"><use href="#amigo"/></svg>AMIGO</a>
+  <a class="skiptour" href="#inside">Skip the tour</a>
+</header>
+
+<main id="top">
+<section class="walk" id="walk" aria-label="A drawn walk-through of the Amigo store">
+  <div class="stage">
+    <div class="scene" id="scene" aria-hidden="true"><div class="world" id="world"></div></div>
+    <div class="shade"></div>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <div class="say" aria-live="polite">
+      <div class="where"><span class="dot" id="openDot"></span><span id="openTxt">Kano Economic City, Kumbotso</span></div>
+      <div class="swap" id="swap">
+        <h1 id="capT">Walk in.</h1>
+        <p id="capS">The Apple and Samsung store at Kano Economic City. Scroll to step inside.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sect light" id="inside">
+  <div class="wrap">
+    <h2>Under one roof.</h2>
+    <p class="lead">Everything in the walk-through is on the floor today. Come in, hold it, then decide.</p>
+    <div class="rows">
+      <div class="row"><div class="tile"><svg viewBox="0 0 64 64"><rect x="20" y="6" width="24" height="52" rx="6"/><rect x="28" y="10" width="8" height="3" rx="1.5"/></svg></div><h3>iPhone</h3><p>Handsets on open stands, with boxed stock on the long wall behind.</p></div>
+      <div class="row"><div class="tile"><svg viewBox="0 0 64 64"><rect x="12" y="14" width="40" height="26" rx="3"/><path d="M6 46h52l-4 5H10z"/></svg></div><h3>MacBook</h3><p>Laptops open on the tables so you can try the keyboard and screen.</p></div>
+      <div class="row"><div class="tile"><svg viewBox="0 0 64 64"><rect x="20" y="18" width="24" height="28" rx="7"/><path d="M24 18l2-10h12l2 10M24 46l2 10h12l2-10"/></svg></div><h3>Watches</h3><p>Each watch sits next to its own price card.</p></div>
+      <div class="row"><div class="tile"><svg viewBox="0 0 64 64"><circle cx="22" cy="20" r="8"/><path d="M22 28v22"/><circle cx="42" cy="20" r="8"/><path d="M42 28v22"/></svg></div><h3>AirPods</h3><p>AirPods and headphones, boxed on the shelves and out on the stands.</p></div>
+      <div class="row"><div class="tile"><svg viewBox="0 0 64 64"><rect x="18" y="6" width="28" height="52" rx="4"/><circle cx="32" cy="12" r="1.5"/></svg></div><h3>Samsung</h3><p>A Samsung corner with its own shelves.</p></div>
+      <div class="row"><div class="tile"><svg viewBox="0 0 64 64"><path d="M40 10a12 12 0 0 0-11 16L10 45a5 5 0 0 0 7 7l19-19a12 12 0 0 0 16-11l-7 7-7-2-2-7z"/></svg></div><h3>Repairs &amp; TradeSmart</h3><p>Bring a phone in to be fixed, or trade it in towards a new one.</p></div>
+    </div>
+    <h3 class="shoph">Tap one for specs and price.</h3>
+    <ul class="pstrip" id="pstrip" aria-label="Phones, laptops and watches at Amigo"></ul>
+  </div>
+</section>
+
+<section class="sect review" id="review">
+  <div class="wrap grid">
+    <div>
+      <h2>Tap. Rate. Done.</h2>
+      <p class="lead">Happy with what you bought? Tell the next person in Kano. It takes ten seconds.</p>
+      <ol>
+        <li>Hold your phone near the Amigo card at the counter, or scan the code.</li>
+        <li>Google opens on the Amigo review page.</li>
+        <li>Pick your stars and add a line if you like.</li>
+      </ol>
+      <div class="actions">
+        <a class="btn wood" href="https://search.google.com/local/writereview?placeid=ChIJLyi4fkkrrBERTRSE5qdguaI" target="_blank" rel="noopener">Leave a Google review</a>
+      </div>
+    </div>
+    <div class="qr">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=520x520&margin=0&color=141c2b&data=https%3A%2F%2Fsearch.google.com%2Flocal%2Fwritereview%3Fplaceid%3DChIJLyi4fkkrrBERTRSE5qdguaI" alt="QR code that opens the Amigo Google review page" width="260" height="260" loading="lazy">
+      <small>Scan with your camera to review Amigo</small>
+    </div>
+  </div>
+</section>
+
+<section class="sect visit" id="visit" style="color:var(--ink)">
+  <div class="wrap grid">
+    <div>
+      <h2>Come in.</h2>
+      <p class="addr">1 GSM Hub, Kano Economic City,<br>Kumbotso, Kano</p>
+      <div class="status"><span class="dot" id="dot2"></span><span id="status2">Checking hours…</span></div>
+      <div class="actions">
+        <a class="btn wa" href="https://wa.me/2349077711858?text=Hello%20Amigo%2C%20I%20saw%20your%20store%20online." target="_blank" rel="noopener"><svg class="wag" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.8 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>Chat on WhatsApp</a>
+        <a class="btn line" href="https://www.google.com/maps/search/?api=1&query=Amigo+NG+Kano&query_place_id=ChIJLyi4fkkrrBERTRSE5qdguaI" target="_blank" rel="noopener">Get directions</a>
+        <a class="btn line" href="tel:+2349077711858">Call 0907 771 1858</a>
+      </div>
+    </div>
+    <div>
+      <table class="hours" aria-label="Opening hours"><tbody id="hrs"></tbody></table>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <strong><svg class="mark" fill="currentColor"><use href="#amigo"/></svg>AMIGO</strong>
+    <span>Sample website design prepared for Amigo. Not the official site.</span>
+    <span>Designed by Zainab Sunusi, Kano</span>
+  </div>
+</footer>
+
+<a class="chat" id="chat" href="https://wa.me/2349077711858?text=Hello%20Amigo%2C%20I%20saw%20your%20store%20online." target="_blank" rel="noopener" aria-label="Chat with Amigo on WhatsApp"><svg class="wag" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.8 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg><span>WhatsApp</span></a>
+
+<script>
+(function(){
+  /* ================= build the store in 3D ================= */
+  var W = 1200, H = 640, D = 7000;          // room width, height, depth
+  var FY = H/2, CY = -H/2;                  // floor and ceiling y
+  var world = document.getElementById('world'), scene = document.getElementById('scene');
+  function el(parent, cls, w, h, tf, html, style){
+    var d = document.createElement('div');
+    d.className = (parent === world ? 'p ' : 'c ') + (cls || '');
+    d.style.width = w + 'px'; d.style.height = h + 'px';
+    if (parent === world) d.style.transform = tf; else { d.style.left = tf[0] + 'px'; d.style.top = tf[1] + 'px'; }
+    if (html) d.innerHTML = html;
+    if (style) for (var k in style) d.style[k] = style[k];
+    parent.appendChild(d); return d;
+  }
+  var markSVG = function(sz, col){ return '<svg width="'+sz+'" height="'+sz+'" fill="'+(col||'#fff')+'"><use href="#amigo"/></svg>'; };
+
+  /* outside: road and storefront */
+  el(world, 'ground', 3200, 1800, 'translate3d(-1600px,' + FY + 'px,1800px) rotateX(-90deg)');
+  var DW = 760, DH = 540, DT = FY - DH;     // doorway
+  el(world, 'facade', 1600 - DW/2, 2700, 'translate3d(-1600px,-2380px,0px)');
+  el(world, 'facade', 1600 - DW/2, 2700, 'translate3d(' + DW/2 + 'px,-2380px,0px)');
+  el(world, 'facade', DW, DT + 2380, 'translate3d(' + (-DW/2) + 'px,-2380px,0px)');
+  // backlit sign across the fascia
+  el(world, '', 1100, 180, 'translate3d(-550px,' + (DT - 250) + 'px,2px)',
+    '<div class="signtxt" style="font-size:130px;justify-content:center;height:100%">' + markSVG(120) + '<span>AMIGO</span></div>');
+  // light strip under sign
+  el(world, '', DW + 80, 10, 'translate3d(' + (-DW/2 - 40) + 'px,' + (DT - 18) + 'px,3px)', '', {background:'#fff', boxShadow:'0 0 30px 10px rgba(255,255,255,.55)', borderRadius:'6px'});
+  var doorL = el(world, 'glass', DW/2, DH, 'translate3d(' + (-DW/2) + 'px,' + DT + 'px,4px)', '<i style="right:18px"></i>');
+  var doorR = el(world, 'glass', DW/2, DH, 'translate3d(0px,' + DT + 'px,4px)', '<i style="left:18px"></i>');
+
+  /* room shell */
+  var floor = el(world, 'floor', W, D, 'translate3d(' + (-W/2) + 'px,' + FY + 'px,0px) rotateX(-90deg)');
+  var ceil  = el(world, 'ceil',  W, D, 'translate3d(' + (-W/2) + 'px,' + CY + 'px,0px) rotateX(-90deg)');
+  var L = el(world, 'wallL', D, H, 'translate3d(' + (-W/2) + 'px,' + CY + 'px,0px) rotateY(90deg)');
+  var R = el(world, 'wallR', D, H, 'translate3d(' + (W/2) + 'px,' + CY + 'px,' + (-D) + 'px) rotateY(-90deg)');
+  var B = el(world, 'back', W, H, 'translate3d(' + (-W/2) + 'px,' + CY + 'px,' + (-D) + 'px)');
+  // R wall: position "d" metres into the store = D - d
+  function onR(d, w){ return D - d - w; }
+
+  /* ceiling: blue cove line, spotlights and the colour-changing rings */
+  el(ceil, 'cove', 8, D, [80, 0]); el(ceil, 'cove', 8, D, [W - 88, 0]);
+  [600, 1900, 3300, 4700, 6100].forEach(function(d){
+    el(ceil, 'ring', 190, 190, [W/2 - 95, d - 95]);
+    el(floor, 'shine', 520, 700, [W/2 - 260, d - 350]);
+  });
+  for (var d = 300; d < D; d += 650){
+    el(ceil, 'spot', 22, 22, [260, d]); el(ceil, 'spot', 22, 22, [W - 282, d]);
+    el(floor, 'shine', 180, 260, [180, d - 130]); el(floor, 'shine', 180, 260, [W - 360, d - 130]);
+  }
+
+  /* lobby: wood panel with the Amigo mark, chairs, a plant */
+  el(L, '', 520, 520, [240, 120], '<div style="position:absolute;inset:0;display:grid;place-items:center;background:#111113;border-radius:50%">' + markSVG(240, '#4b4b4e') + '</div>');
+  [380, 520].forEach(function(dd){
+    var x = W/2 - 150;
+    el(world, 'chairS', 90, 90, 'translate3d(' + x + 'px,' + (FY - 110) + 'px,' + (-dd) + 'px) rotateX(-90deg)');
+    el(world, 'chairB', 90, 120, 'translate3d(' + x + 'px,' + (FY - 230) + 'px,' + (-dd - 90) + 'px)');
+    el(world, 'chairS', 10, 110, 'translate3d(' + (x + 6) + 'px,' + (FY - 110) + 'px,' + (-dd) + 'px)');
+    el(world, 'chairS', 10, 110, 'translate3d(' + (x + 74) + 'px,' + (FY - 110) + 'px,' + (-dd) + 'px)');
+  });
+  el(world, 'pot', 80, 80, 'translate3d(' + (W/2 - 140) + 'px,' + (FY - 80) + 'px,-760px)');
+  el(world, 'leaf', 150, 130, 'translate3d(' + (W/2 - 175) + 'px,' + (FY - 200) + 'px,-762px)');
+  el(world, 'leaf', 100, 100, 'translate3d(' + (W/2 - 120) + 'px,' + (FY - 250) + 'px,-764px)');
+
+  /* left wall: TV and shelves of boxed stock */
+  el(L, 'woodp', 1500, 600, [950, 40]);
+  el(L, 'tv', 300, 180, [1010, 120], '<div></div>');
+  function unit(parent, x, y, w, h, rows, kinds, prods){
+    var u = el(parent, 'unit', w, h, [x, y]), html = '';
+    for (var r = 0; r < rows; r++){
+      html += '<div class="shelf">';
+      var n = Math.floor((w - 40) / 62);
+      for (var i = 0; i < n; i++){ var kk = (r + i) % kinds.length; html += '<span class="box tap ' + kinds[kk] + '" data-p="' + prods[kk] + '"></span>'; }
+      html += '</div>';
+    }
+    u.innerHTML = html; return u;
+  }
+  unit(L, 1360, 50, 1040, 580, 6, ['', 'w', 's', ''], ['ip17', 'app3', 'ipadair', 'ip17pm']);
+  el(L, 'unitlabel', 260, 44, [1750, 6], 'Tap a box');
+
+  /* right wall: the long wall of iPhone cases */
+  var caseCols = ['#2c3b63','#6d7fa8','#c9b9e6','#e7d6b8','#7a8f6a','#3a3a3c','#b9c7d9','#e4c3c9','#a7442f','#f2f0eb'];
+  var pw = el(R, 'woodp grid', 1500, 600, [onR(2200, 1500), 30]);
+  pw.style.gridTemplateColumns = 'repeat(30, 30px)';
+  var h = '';
+  for (var r = 0; r < 8; r++) for (var c = 0; c < 30; c++) h += '<span class="case" style="background:' + caseCols[(c * 3 + r * 7) % caseCols.length] + '"></span>';
+  pw.innerHTML = h;
+  unit(R, onR(3750, 520), 50, 520, 580, 6, ['w', '', 's'], ['app3', 'ip16', 'aw11']);
+
+  /* tables down the middle with phones, laptops and watches */
+  function table(x, d, w, len, items){
+    var y = FY - 250;
+    el(world, 'woodt', w, len, 'translate3d(' + (x - w/2) + 'px,' + y + 'px,' + (-d) + 'px) rotateX(-90deg)');
+    el(world, 'woodf', w, 36, 'translate3d(' + (x - w/2) + 'px,' + y + 'px,' + (-d) + 'px)');
+    el(world, 'woodf', len, 36, 'translate3d(' + (x - w/2) + 'px,' + y + 'px,' + (-d) + 'px) rotateY(90deg)');
+    el(world, 'woodf', len, 36, 'translate3d(' + (x + w/2) + 'px,' + y + 'px,' + (-d) + 'px) rotateY(90deg)');
+    [[x - w/2 + 10, d + 10], [x + w/2 - 34, d + 10], [x - w/2 + 10, d + len - 30], [x + w/2 - 34, d + len - 30]].forEach(function(l){
+      el(world, 'woodf', 24, 250, 'translate3d(' + l[0] + 'px,' + y + 'px,' + (-l[1]) + 'px)');
+    });
+    items.forEach(function(it){
+      var ix = x - w/2 + it[1], iz = d + it[2];
+      var dot = function(dx, dy){ var d0 = el(world, 'tapdot', 16, 16, 'translate3d(' + (ix + dx) + 'px,' + (y + dy) + 'px,' + (-iz + 4) + 'px)'); d0.setAttribute('data-p', it[3]); };
+      if (it[0] === 'phone'){
+        el(world, 'stand', 40, 10, 'translate3d(' + (ix - 4) + 'px,' + (y - 10) + 'px,' + (-iz) + 'px)');
+        el(world, 'phone tap', 34, 70, 'translate3d(' + ix + 'px,' + (y - 80) + 'px,' + (-iz - 2) + 'px)').setAttribute('data-p', it[3]);
+        dot(9, -112);
+      } else if (it[0] === 'lap'){
+        el(world, 'lap tap', 140, 90, 'translate3d(' + ix + 'px,' + (y - 90) + 'px,' + (-iz - 92) + 'px)').setAttribute('data-p', it[3]);
+        el(world, 'lapb tap', 140, 92, 'translate3d(' + ix + 'px,' + (y - 2) + 'px,' + (-iz) + 'px) rotateX(-90deg)').setAttribute('data-p', it[3]);
+        var d1 = el(world, 'tapdot', 16, 16, 'translate3d(' + (ix + 62) + 'px,' + (y - 122) + 'px,' + (-iz - 88) + 'px)'); d1.setAttribute('data-p', it[3]);
+      } else if (it[0] === 'watch'){
+        el(world, 'stand', 30, 26, 'translate3d(' + ix + 'px,' + (y - 26) + 'px,' + (-iz) + 'px)');
+        el(world, 'watch tap', 30, 38, 'translate3d(' + ix + 'px,' + (y - 64) + 'px,' + (-iz - 1) + 'px)').setAttribute('data-p', it[3]);
+        dot(7, -92);
+        el(world, 'card', 70, 48, 'translate3d(' + (ix + 50) + 'px,' + (y - 1) + 'px,' + (-iz + 10) + 'px) rotateX(-90deg)');
+      }
+    });
+  }
+  table( 300, 1400, 280, 900, [['phone', 60, 120, 'ip17pm'], ['phone', 180, 300, 'ip17p'], ['phone', 70, 560, 'ipair'], ['phone', 190, 740, 'ip17']]);
+  table(-300, 2500, 280, 900, [['lap', 70, 120, 'mba'], ['phone', 120, 420, 'ip16'], ['watch', 60, 620, 'aw11']]);
+  table( 300, 3500, 280, 900, [['watch', 50, 140, 'awu3'], ['lap', 70, 380, 'mbp'], ['phone', 190, 760, 'ip17pm']]);
+  table(-300, 5300, 280, 900, [['phone', 60, 160, 's25u'], ['phone', 190, 360, 'zf7'], ['lap', 70, 560, 'mba']]);
+
+  /* left wall: Repairs & TradeSmart doorway */
+  el(L, '', 520, 40, [4320, 70], '<div class="walltext" style="font-size:28px;letter-spacing:.06em">Repairs &amp; TradeSmart</div>');
+  el(L, 'door', 420, 500, [4350, 140]);
+
+  /* right wall: the Samsung corner */
+  el(R, '', 700, 90, [onR(5500, 700), 50], '<div class="walltext" style="font-size:72px">SAMSUNG</div>');
+  el(R, 'woodp', 1300, 480, [onR(5300, 1300), 150]);
+  unit(R, onR(5380, 1140), 170, 1140, 440, 5, ['s', 'w', 's', ''], ['s25u', 'a56', 'zf7', 's25u']);
+
+  /* back wall: windows, stairs and the lit sign */
+  el(B, 'window', 260, 380, [40, 120]); el(B, 'window', 260, 380, [W - 300, 120]);
+  el(B, 'stairs', 260, 260, [W - 300, 380]);
+  el(B, '', 560, 140, [W/2 - 280, 190], '<div class="signtxt" style="font-size:86px;justify-content:center;height:100%">' + markSVG(80) + '<span>AMIGO</span></div>');
+
+  /* ================= camera ================= */
+  var chapters = [
+    [-2000, 'Walk in.', 'The Apple and Samsung store at Kano Economic City. Scroll to step inside.'],
+    [  150, 'Welcome to Amigo 2.0.', 'Wide floors, soft light and a seat while you wait.'],
+    [  900, 'Everything in its place.', 'Tap a phone on the table or a box on the shelf to see its price.'],
+    [ 2000, 'A wall of iPhones.', 'Every colour and case, laid out in rows.'],
+    [ 3100, 'Touch it before you buy it.', 'Tap any phone, laptop or watch for its specs and price.'],
+    [ 3650, 'Repairs & TradeSmart.', 'Bring a phone in to fix it, or trade it towards a new one.'],
+    [ 4900, 'The Samsung corner.', 'Galaxy phones and accessories on their own shelves.'],
+    [ 5700, 'Come on in.', 'Open Monday to Saturday, and Sunday afternoons.']
+  ];
+  // where to glance: [depth, yaw in degrees, spread]  (+ looks right, - looks left)
+  var looks = [[1500, -20, 650], [2900, 22, 700], [3950, -30, 420], [5700, 20, 600]];
+  var START = -800, END = 6050;
+  var walk = document.getElementById('walk'), meter = document.getElementById('meter');
+  var capT = document.getElementById('capT'), capS = document.getElementById('capS'), swap = document.getElementById('swap');
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cur = -1, pos = 0, target = 0, ticking = false;
+
+  function fit(){
+    var w = innerWidth, h = innerHeight;
+    scene.style.perspective = Math.max(w * 0.55, h * 0.42) + 'px';
+  }
+  function yawAt(d){
+    var y = 0;
+    looks.forEach(function(l){ var t = (d - l[0]) / l[2]; y += l[1] * Math.exp(-t * t); });
+    return y;
+  }
+  function render(p){
+    var d = START + p * (END - START);
+    var bob = Math.sin(d / 140) * 3;
+    world.style.transform = 'rotateY(' + yawAt(d).toFixed(2) + 'deg) translate3d(0,' + (70 + bob).toFixed(1) + 'px,' + d.toFixed(1) + 'px)';
+    // doors slide open as you approach
+    var o = Math.min(1, Math.max(0, (d + 700) / 480));
+    var e = o * o * (3 - 2 * o), s = e * (DW / 2 - 20);
+    doorL.style.transform = 'translate3d(' + (-DW/2 - s) + 'px,' + DT + 'px,4px)';
+    doorR.style.transform = 'translate3d(' + s + 'px,' + DT + 'px,4px)';
+    var k = 0; for (var i = 0; i < chapters.length; i++) if (d >= chapters[i][0]) k = i;
+    setChapter(k);
+  }
+  function setChapter(k){
+    if (k === cur) return; cur = k;
+    if (reduce){ capT.textContent = chapters[k][1]; capS.textContent = chapters[k][2]; return; }
+    swap.classList.add('out');
+    setTimeout(function(){ capT.textContent = chapters[k][1]; capS.textContent = chapters[k][2]; swap.classList.remove('out'); }, 180);
+  }
+  function progress(){
+    var r = walk.getBoundingClientRect(), total = walk.offsetHeight - innerHeight;
+    return Math.min(1, Math.max(0, -r.top / total));
+  }
+  function onScroll(){
+    target = progress();
+    meter.style.height = (target * 100) + '%';
+    if (!ticking){ ticking = true; requestAnimationFrame(tick); }
+  }
+  function tick(){
+    var dd = target - pos;
+    pos = (reduce || Math.abs(dd) < 0.0004) ? target : pos + dd * 0.14;
+    render(pos);
+    if (pos !== target) requestAnimationFrame(tick); else ticking = false;
+  }
+  var chat = document.getElementById('chat'), lights = [].slice.call(document.querySelectorAll('.light,.visit'));
+  function chatTone(){
+    var y = innerHeight - 40, on = lights.some(function(l){ var r = l.getBoundingClientRect(); return r.top < y && r.bottom > y; });
+    chat.classList.toggle('on-light', on);
+  }
+  var bb = document.querySelector('.brandbar');
+  function headTone(){ var gone = walk.getBoundingClientRect().bottom < 80; bb.style.opacity = gone ? 0 : 1; bb.style.visibility = gone ? 'hidden' : 'visible'; }
+  addEventListener('scroll', function(){ chatTone(); headTone(); }, {passive:true}); chatTone(); headTone();
+  fit(); render(0);
+  addEventListener('scroll', onScroll, {passive:true});
+  addEventListener('resize', function(){ fit(); onScroll(); });
+  onScroll();
+
+  /* ================= opening hours (Africa/Lagos) ================= */
+  var HRS = [[660, 930], [570, 1080], [570, 1080], [570, 1080], [570, 1080], [570, 1080], [570, 1080]];
+  var names = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  function fmt(m){ var h = Math.floor(m / 60), mm = m % 60, ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + ':' + ('0' + mm).slice(-2) + ' ' + ap; }
+  function lagosNow(){
+    try{
+      var o = {}; new Intl.DateTimeFormat('en-GB', {timeZone:'Africa/Lagos', weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false}).formatToParts(new Date()).forEach(function(p){ o[p.type] = p.value; });
+      return {d: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday), m: (+o.hour % 24) * 60 + (+o.minute)};
+    }catch(e){ var n = new Date(); return {d:n.getDay(), m:n.getHours()*60+n.getMinutes()}; }
+  }
+  var now = lagosNow(), rows = '';
+  [1,2,3,4,5,6,0].forEach(function(d){ rows += '<tr' + (d === now.d ? ' class="today"' : '') + '><td>' + names[d] + '</td><td>' + fmt(HRS[d][0]) + ' – ' + fmt(HRS[d][1]) + '</td></tr>'; });
+  document.getElementById('hrs').innerHTML = rows;
+  var t = HRS[now.d], open = now.m >= t[0] && now.m < t[1], txt;
+  if (open) txt = 'Open now · until ' + fmt(t[1]);
+  else if (now.m < t[0]) txt = 'Closed · opens today at ' + fmt(t[0]);
+  else { var nd = (now.d + 1) % 7; txt = 'Closed · opens ' + names[nd] + ' at ' + fmt(HRS[nd][0]); }
+  document.getElementById('status2').textContent = txt;
+  ['dot2','openDot'].forEach(function(id){ document.getElementById(id).className = 'dot' + (open ? '' : ' off'); });
+  document.getElementById('openTxt').textContent = (open ? 'Open now · ' : 'Closed · ') + 'Kano Economic City, Kumbotso';
+})();
+</script>
+
+<div class="psh" id="prod" hidden role="dialog" aria-modal="true" aria-labelledby="pName">
+  <div class="pcard">
+    <div class="ptop"><button class="pclose" id="pClose" type="button" aria-label="Close">&times;</button></div>
+    <div class="part" id="pArt" aria-hidden="true"></div>
+    <div class="pbody">
+      <h3 id="pName"></h3>
+      <div class="pprice" id="pPrice"></div>
+      <div class="pcolrow"><div class="pcols" id="pCols"></div><span class="pcolname" id="pColName"></span></div>
+      <dl class="pspecs" id="pSpecs"></dl>
+      <p class="pnote">Sample prices for this design. Ask Amigo for today's price and stock.</p>
+      <a class="porder" id="pOrder" href="#" target="_blank" rel="noopener"><svg class="wag" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9z"/></svg>Ask on WhatsApp</a>
+    </div>
+  </div>
+</div>
+<script>
+/* Amigo: tap a phone, laptop or watch for its specs and price */
+(function () {
+  var WA = '2349077711858';
+  /* Sample prices for the demo, based on Nigerian retail in late 2026. Amigo swaps in its own. */
+  var P = {
+    ip17pm: { t: 'phone', name: 'iPhone 17 Pro Max', from: 3300000, cols: [['Cosmic Orange', '#e8763a'], ['Deep Blue', '#2f3d5c'], ['Silver', '#dcdde0']],
+      specs: [['Display', '6.9″ ProMotion, up to 120Hz'], ['Chip', 'A19 Pro'], ['Cameras', 'Three 48MP: main, ultra wide, 8x telephoto'], ['Storage', '256GB, 512GB, 1TB, 2TB'], ['Battery', 'Longest battery life on an iPhone']] },
+    ip17p: { t: 'phone', name: 'iPhone 17 Pro', from: 2850000, cols: [['Cosmic Orange', '#e8763a'], ['Deep Blue', '#2f3d5c'], ['Silver', '#dcdde0']],
+      specs: [['Display', '6.3″ ProMotion, up to 120Hz'], ['Chip', 'A19 Pro'], ['Cameras', 'Three 48MP: main, ultra wide, 8x telephoto'], ['Storage', '256GB, 512GB, 1TB'], ['Build', 'Aluminium unibody, Ceramic Shield 2']] },
+    ipair: { t: 'phone', name: 'iPhone Air', from: 2350000, cols: [['Sky Blue', '#cfe0f0'], ['Light Gold', '#efe3c8'], ['Cloud White', '#f3f3f0'], ['Space Black', '#2a2a2c']],
+      specs: [['Display', '6.5″ ProMotion, up to 120Hz'], ['Chip', 'A19 Pro'], ['Camera', '48MP Fusion'], ['Design', '5.6 mm thin, titanium frame'], ['Storage', '256GB, 512GB, 1TB']] },
+    ip17: { t: 'phone', name: 'iPhone 17', from: 1950000, cols: [['Lavender', '#d9cdea'], ['Sage', '#c9d6c1'], ['Mist Blue', '#bfd0e0'], ['White', '#f3f3f0'], ['Black', '#2a2a2c']],
+      specs: [['Display', '6.3″ ProMotion, up to 120Hz'], ['Chip', 'A19'], ['Cameras', '48MP Fusion and 48MP ultra wide'], ['Front camera', '18MP Center Stage'], ['Storage', '256GB, 512GB']] },
+    ip16: { t: 'phone', name: 'iPhone 16', from: 1450000, cols: [['Ultramarine', '#6f7fe0'], ['Teal', '#9cc7c0'], ['Pink', '#f1c4d2'], ['White', '#f3f3f0'], ['Black', '#2a2a2c']],
+      specs: [['Display', '6.1″ Super Retina XDR'], ['Chip', 'A18'], ['Cameras', '48MP Fusion and 12MP ultra wide'], ['Buttons', 'Camera Control and Action button'], ['Storage', '128GB, 256GB, 512GB']] },
+    mba: { t: 'lap', name: 'MacBook Air 13″ (M4)', from: 1900000, cols: [['Sky Blue', '#bcd0de'], ['Silver', '#dcdde0'], ['Starlight', '#e9e1d3'], ['Midnight', '#2d3340']],
+      specs: [['Display', '13.6″ Liquid Retina'], ['Chip', 'Apple M4, 10-core CPU'], ['Memory', '16GB unified memory'], ['Storage', '256GB SSD and up'], ['Battery', 'Up to 18 hours']] },
+    mbp: { t: 'lap', name: 'MacBook Pro 14″ (M5)', from: 3200000, cols: [['Space Black', '#2b2b2d'], ['Silver', '#dcdde0']],
+      specs: [['Display', '14.2″ Liquid Retina XDR'], ['Chip', 'Apple M5'], ['Memory', '16GB unified memory'], ['Storage', '512GB SSD and up'], ['Battery', 'Up to 24 hours']] },
+    aw11: { t: 'watch', name: 'Apple Watch Series 11', from: 850000, cols: [['Jet Black', '#232325'], ['Rose Gold', '#e8c8b8'], ['Silver', '#dcdde0'], ['Space Grey', '#6b6d72']],
+      specs: [['Sizes', '42mm and 46mm'], ['Display', 'Always-On Retina'], ['Health', 'Sleep score, ECG, blood oxygen'], ['Battery', 'Up to 24 hours'], ['Water', 'Swimproof, 50 m']] },
+    awu3: { t: 'watch', name: 'Apple Watch Ultra 3', from: 1500000, cols: [['Natural Titanium', '#c9c3b8'], ['Black Titanium', '#2b2b2d']],
+      specs: [['Case', '49mm titanium'], ['Display', 'Biggest Apple Watch display'], ['Safety', 'Satellite Emergency SOS'], ['Battery', 'Up to 42 hours'], ['Water', 'Dive-ready to 40 m']] },
+    app3: { t: 'buds', name: 'AirPods Pro 3', from: 450000, cols: [['White', '#f6f6f4']],
+      specs: [['Sound', 'Active Noise Cancellation'], ['Health', 'Heart-rate sensing in workouts'], ['Battery', 'Up to 8 hours listening'], ['Fit', 'Five ear-tip sizes'], ['Case', 'USB-C, Find My']] },
+    ipadair: { t: 'tab', name: 'iPad Air 11″ (M3)', from: 1150000, cols: [['Space Grey', '#6b6d72'], ['Blue', '#b9cbe0'], ['Purple', '#d7cbe6'], ['Starlight', '#e9e1d3']],
+      specs: [['Display', '11″ Liquid Retina'], ['Chip', 'Apple M3'], ['Storage', '128GB and up'], ['Pencil', 'Works with Apple Pencil Pro'], ['Camera', '12MP front and back']] },
+    s25u: { t: 'phone', name: 'Samsung Galaxy S25 Ultra', from: 2100000, cols: [['Titanium Silverblue', '#8d9bb0'], ['Titanium Black', '#2b2b2d'], ['Titanium Gray', '#8a8a8c'], ['Titanium Whitesilver', '#e6e6e4']],
+      specs: [['Display', '6.9″ QHD+ AMOLED, 120Hz'], ['Chip', 'Snapdragon 8 Elite for Galaxy'], ['Camera', '200MP main, 50MP ultra wide'], ['Pen', 'Built-in S Pen'], ['Battery', '5,000 mAh']] },
+    zf7: { t: 'fold', name: 'Samsung Galaxy Z Fold7', from: 3000000, cols: [['Blue Shadow', '#3a4a66'], ['Silver Shadow', '#c9cbd0'], ['Jetblack', '#1f1f21']],
+      specs: [['Screens', '8″ inside, 6.5″ cover'], ['Chip', 'Snapdragon 8 Elite for Galaxy'], ['Camera', '200MP main'], ['Weight', '215 g'], ['Battery', '4,400 mAh']] },
+    a56: { t: 'phone', name: 'Samsung Galaxy A56 5G', from: 650000, cols: [['Awesome Graphite', '#3a3b3d'], ['Awesome Light Gray', '#d6d6d4'], ['Awesome Olive', '#9aa07e'], ['Awesome Pink', '#e9c6cf']],
+      specs: [['Display', '6.7″ Super AMOLED, 120Hz'], ['Chip', 'Exynos 1580'], ['Cameras', '50MP main, 12MP ultra wide, 5MP macro'], ['Battery', '5,000 mAh, 45W charging'], ['Storage', '128GB, 256GB']] }
+  };
+  var ORDER = ['ip17pm', 'ip17p', 'ipair', 'ip17', 'ip16', 's25u', 'zf7', 'a56', 'mba', 'mbp', 'ipadair', 'aw11', 'awu3', 'app3'];
+  function naira(n) { return '₦' + n.toLocaleString('en-NG'); }
+
+  /* simple drawings of each kind of device, tinted with the chosen colour */
+  function art(t, c) {
+    var dark = /#(1|2|3)/.test(c);
+    var rim = dark ? '#4a4a4e' : '#bfc0c4';
+    if (t === 'phone') return '<svg viewBox="0 0 260 260"><ellipse cx="130" cy="246" rx="70" ry="7" fill="rgba(0,0,0,.12)"/><g transform="rotate(-8 130 130)"><rect x="70" y="14" width="120" height="226" rx="24" fill="' + c + '" stroke="' + rim + '" stroke-width="3"/><rect x="82" y="28" width="58" height="62" rx="16" fill="rgba(0,0,0,.14)"/><circle cx="100" cy="46" r="11" fill="#15161a" stroke="' + rim + '" stroke-width="3"/><circle cx="100" cy="74" r="11" fill="#15161a" stroke="' + rim + '" stroke-width="3"/><circle cx="124" cy="60" r="11" fill="#15161a" stroke="' + rim + '" stroke-width="3"/><circle cx="160" cy="44" r="4" fill="#f5f1e6"/></g><g transform="translate(-26 8) rotate(6 130 130)" opacity=".98"><rect x="126" y="20" width="112" height="218" rx="22" fill="#111" stroke="' + rim + '" stroke-width="3"/><rect x="132" y="26" width="100" height="206" rx="17" fill="url(#scr)"/><rect x="166" y="34" width="32" height="9" rx="4.5" fill="#000"/></g><defs><linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset=".55" stop-color="#f26a2e"/><stop offset="1" stop-color="#7a2d6b"/></linearGradient></defs></svg>';
+    if (t === 'fold') return '<svg viewBox="0 0 260 260"><ellipse cx="130" cy="244" rx="96" ry="7" fill="rgba(0,0,0,.12)"/><rect x="28" y="30" width="204" height="206" rx="16" fill="' + c + '" stroke="' + rim + '" stroke-width="3"/><rect x="36" y="38" width="188" height="190" rx="10" fill="url(#scf)"/><line x1="130" y1="38" x2="130" y2="228" stroke="rgba(255,255,255,.25)" stroke-width="2"/><circle cx="190" cy="52" r="4" fill="#000"/><defs><linearGradient id="scf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ab6ff"/><stop offset="1" stop-color="#3a2d7a"/></linearGradient></defs></svg>';
+    if (t === 'lap') return '<svg viewBox="0 0 260 260"><ellipse cx="130" cy="214" rx="120" ry="8" fill="rgba(0,0,0,.12)"/><rect x="40" y="46" width="180" height="124" rx="10" fill="' + c + '" stroke="' + rim + '" stroke-width="3"/><rect x="48" y="54" width="164" height="108" rx="4" fill="url(#scl)"/><rect x="118" y="54" width="24" height="6" rx="3" fill="#000"/><path d="M14 172h232l-10 26a10 10 0 0 1-9 6H33a10 10 0 0 1-9-6z" fill="' + c + '" stroke="' + rim + '" stroke-width="3"/><rect x="104" y="174" width="52" height="6" rx="3" fill="rgba(0,0,0,.15)"/><defs><linearGradient id="scl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset=".55" stop-color="#f26a2e"/><stop offset="1" stop-color="#7a2d6b"/></linearGradient></defs></svg>';
+    if (t === 'watch') return '<svg viewBox="0 0 260 260"><rect x="92" y="6" width="76" height="70" rx="18" fill="#3a3b3f"/><rect x="92" y="184" width="76" height="70" rx="18" fill="#3a3b3f"/><rect x="72" y="56" width="116" height="148" rx="38" fill="' + c + '" stroke="' + rim + '" stroke-width="3"/><rect x="82" y="66" width="96" height="128" rx="30" fill="#050505"/><text x="130" y="128" text-anchor="middle" fill="#fff" font-family="-apple-system,Inter,sans-serif" font-weight="600" font-size="34">10:09</text><circle cx="108" cy="160" r="9" fill="none" stroke="#f26a2e" stroke-width="4"/><circle cx="130" cy="160" r="9" fill="none" stroke="#9fe36a" stroke-width="4"/><circle cx="152" cy="160" r="9" fill="none" stroke="#5ac8fa" stroke-width="4"/><rect x="186" y="104" width="10" height="24" rx="4" fill="' + rim + '"/></svg>';
+    if (t === 'buds') return '<svg viewBox="0 0 260 260"><ellipse cx="130" cy="232" rx="90" ry="7" fill="rgba(0,0,0,.12)"/><rect x="50" y="96" width="160" height="128" rx="40" fill="#fbfbfa" stroke="#d9d9d6" stroke-width="3"/><line x1="52" y1="132" x2="208" y2="132" stroke="#e2e2df" stroke-width="3"/><circle cx="130" cy="176" r="4" fill="#9bd27a"/><g transform="rotate(-18 90 60)"><rect x="76" y="34" width="34" height="46" rx="17" fill="#fff" stroke="#d9d9d6" stroke-width="3"/><rect x="86" y="70" width="14" height="44" rx="7" fill="#fff" stroke="#d9d9d6" stroke-width="3"/></g><g transform="rotate(18 170 60)"><rect x="150" y="34" width="34" height="46" rx="17" fill="#fff" stroke="#d9d9d6" stroke-width="3"/><rect x="160" y="70" width="14" height="44" rx="7" fill="#fff" stroke="#d9d9d6" stroke-width="3"/></g></svg>';
+    return '<svg viewBox="0 0 260 260"><ellipse cx="130" cy="244" rx="90" ry="7" fill="rgba(0,0,0,.12)"/><rect x="44" y="18" width="172" height="224" rx="18" fill="' + c + '" stroke="' + rim + '" stroke-width="3"/><rect x="54" y="28" width="152" height="204" rx="10" fill="url(#sct)"/><defs><linearGradient id="sct" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset=".55" stop-color="#f26a2e"/><stop offset="1" stop-color="#7a2d6b"/></linearGradient></defs></svg>';
+  }
+
+  var sheet = document.getElementById('prod'), pArt = document.getElementById('pArt'), pName = document.getElementById('pName');
+  var pPrice = document.getElementById('pPrice'), pCols = document.getElementById('pCols'), pColName = document.getElementById('pColName');
+  var pSpecs = document.getElementById('pSpecs'), pOrder = document.getElementById('pOrder'), pClose = document.getElementById('pClose');
+  var cur = null, colIdx = 0, lastFocus = null;
+
+  function setCol(i) {
+    colIdx = i; var c = cur.cols[i];
+    pArt.innerHTML = art(cur.t, c[1]);
+    pColName.textContent = c[0];
+    pCols.querySelectorAll('button').forEach(function (b, j) { b.setAttribute('aria-pressed', j === i); });
+    pOrder.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Hello Amigo, is the ' + cur.name + ' in ' + c[0] + ' available? I saw it on your website at ' + naira(cur.from) + '.');
+  }
+  function open(id) {
+    cur = P[id]; if (!cur) return;
+    lastFocus = document.activeElement;
+    pName.textContent = cur.name;
+    pPrice.textContent = 'From ' + naira(cur.from);
+    pSpecs.innerHTML = cur.specs.map(function (s) { return '<div><dt>' + s[0] + '</dt><dd>' + s[1] + '</dd></div>'; }).join('');
+    pCols.innerHTML = cur.cols.map(function (c, i) { return '<button type="button" style="--c:' + c[1] + '" aria-label="' + c[0] + '" aria-pressed="false" data-i="' + i + '"></button>'; }).join('');
+    setCol(0);
+    sheet.hidden = false;
+    requestAnimationFrame(function () { sheet.classList.add('open'); });
+    document.documentElement.classList.add('prod-open');
+    pClose.focus({ preventScroll: true });
+  }
+  function close() {
+    sheet.classList.remove('open'); document.documentElement.classList.remove('prod-open');
+    setTimeout(function () { sheet.hidden = true; }, 320);
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  pCols.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setCol(+b.dataset.i); });
+  pClose.addEventListener('click', close);
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) close(); });
+
+  /* taps inside the 3D store */
+  document.getElementById('world').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-p]'); if (t) { e.preventDefault(); open(t.getAttribute('data-p')); }
+  });
+
+  /* the same products as a strip on the page, for anyone who skips the walk */
+  var strip = document.getElementById('pstrip');
+  if (strip) strip.innerHTML = ORDER.map(function (id) {
+    var p = P[id];
+    return '<li><button type="button" data-id="' + id + '"><span class="pa">' + art(p.t, p.cols[0][1]) + '</span><b>' + p.name + '</b><span>From ' + naira(p.from) + '</span></button></li>';
+  }).join('');
+  if (strip) strip.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) open(b.dataset.id); });
+
+  window.AmigoShop = { open: open, P: P };
+})();
+
+</script>
+</body>
+</html>
